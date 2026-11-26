@@ -7,12 +7,12 @@ from pathlib import Path
 import struct
 
 import numpy as np
-from PIL import Image, JpegImagePlugin
+from PIL import Image, ImageFilter, JpegImagePlugin
 
 import exp_graphics_audit as gs
 from font_tool import write_generated
 
-from build_paths import DATA
+from build_paths import DATA, REPO
 from unpack_disc import require
 from xeno_archive import compress_arx, decompress_arx
 
@@ -20,6 +20,14 @@ from xeno_archive import compress_arx, decompress_arx
 SELECTION = DATA / "exp/graphics-selection.json"
 SELECTION_HASH = "6d4c16c4331205f7784ff1c7bdf894ea6e79e649aeb69db4113a204cc7eafe4d"
 JPEG_LIMIT = 0x20000
+MENU_SPRITES = 0x2c3520  # EXP.ELF file offset of the menu descriptor table.
+MENU_GLOW_IDS = {
+    "font_character_select": 192,
+    **dict(zip(("obj_item", "obj_special_item", "obj_ether", "obj_skill", "obj_tutorial",
+                "obj_solo", "obj_duo", "obj_equipped_skill", "obj_ether_skill", "obj_learned_skill",
+                "obj_class", "obj_battle_formation", "obj_leader_change", "obj_normal_attack",
+                "obj_special_attack", "obj_accessory"), range(365, 396, 2))),
+}
 
 
 @lru_cache(maxsize=1)
@@ -33,8 +41,26 @@ def image_name(key):
     return key + ".png"
 
 
+def menu_glow_region(elf, key, source, rect, data):
+    normal_id = MENU_GLOW_IDS[key]
+    kind, nx, ny, width, height, _, normal_clut, _ = struct.unpack_from("<8H", elf, MENU_SPRITES + 16 * normal_id)
+    gkind, gx, gy, w, h, _, glow_clut, _ = struct.unpack_from("<8H", elf, MENU_SPRITES + 16 * (normal_id - 1))
+    expected = (0, 0x3b34, 0x3bb4) if source == "yosikawa/font.xtx" else (3, 0x3c64, 0x3cf4)
+    x, y, cw, ch = rect
+    require((kind, normal_clut, glow_clut) == expected and (kind, width, height) == (gkind, w, h)
+            and nx <= x and ny <= y and x + cw <= nx + w and y + ch <= ny + h,
+            f"EXP menu glow descriptor differs: {key}")
+    yy, xx = np.indices((h, w))
+    core, glow = (80 + gs.upload8(xx + a, yy + b, 512) for a, b in ((nx, ny), (gx, gy)))
+    raw = np.frombuffer(data, np.uint8)
+    require(all(80 <= offsets.min() and offsets.max() < len(raw) for offsets in (core, glow))
+            and raw[core].max() <= 15 and raw[glow].max() <= 96, f"EXP menu glow indices differ: {key}")
+    return core, glow
+
+
 def catalogue():
     sources, regions = {}, {}
+    elf = (REPO / "unpacked/EXP/EXP.ELF").read_bytes()
     for name, row in selection()["menu"].items():
         data = (gs.SOURCE / name).read_bytes()
         require(gs.sha(data) == row["sha256"], f"Original EXP menu differs: {name}")
@@ -62,6 +88,8 @@ def catalogue():
             require(indices.max() <= 15, "EXP menu region is not a 16-level text mask")
             region = {"source": name, "kind": "mask", "offsets": offsets, "shifts": shifts, "mask": mask,
                       "indices": indices, "pixels": indices.astype(np.uint8) * 17, "palette": None}
+            if rect["key"] in MENU_GLOW_IDS:
+                region["glow"] = menu_glow_region(elf, rect["key"], name, rect["xywh"], data)
             regions.setdefault(rect["key"], []).append(region)
     for row in selection()["labels"]:
         name = row["path"]
@@ -120,6 +148,15 @@ def catalogue():
             require(not addresses & prior, f"EXP text regions overlap: {key}")
             prior.update(addresses)
             require(np.array_equal(row["pixels"], rows[0]["pixels"]), "EXP shared text copies differ")
+    for key in MENU_GLOW_IDS:
+        row, = regions[key]
+        _, offsets = row["glow"]
+        addresses = set((offsets * 8).flat)
+        prior = used[row["source"]]
+        require(len(addresses) == offsets.size and not any(
+            address in prior or address + 4 in prior for address in addresses), f"EXP menu glow overlaps: {key}")
+        prior.update(addresses)
+        prior.update(address + 4 for address in addresses)
     return sources, regions
 
 
@@ -206,7 +243,7 @@ def plan(edits):
     sources, regions = catalogue()
     require(set(edits) <= set(regions), "EXP edited image is not in the verified selection")
     patched = {name: bytearray(data) for name, data in sources.items()}
-    changes = []
+    changes, derived_glows = [], []
     for key, image in edits.items():
         region = regions[key][0]
         original = region["pixels"]
@@ -253,6 +290,14 @@ def plan(edits):
             reread = (output[row["offsets"]] >> row["shifts"]) & row["mask"]
             require(np.array_equal(reread, values), "EXP rebuilt image re-extraction differs")
             written += int(np.count_nonzero(values != row["indices"]))
+            if "glow" in row and not np.array_equal(values, row["indices"]):
+                core, glow = row["glow"]
+                blurred = Image.fromarray(output[core] * 17).filter(ImageFilter.MaxFilter(3))
+                blurred = np.asarray(blurred.filter(ImageFilter.GaussianBlur(1.5)), dtype=np.uint32)
+                indices8 = np.minimum(96, (blurred * 120 + 127) // 255).astype(np.uint8)
+                output[glow] = indices8
+                require(np.array_equal(output[glow], indices8), "EXP menu glow re-extraction differs")
+                derived_glows.append(key)
         changes.append({"image": key, "copies": len(regions[key]), "edited_pixels": int(dirty.sum()),
                         "changed_indices": written,
                         "max_quantization_error": int(np.abs(quantized[dirty].astype(np.int16) - pixels[dirty]).max())})
@@ -261,6 +306,6 @@ def plan(edits):
     require(all(len(data) == len(sources[name.removeprefix("EXP/FILES/")]) for name, data in outputs.items()
                 if name.removeprefix("EXP/FILES/") in mask_sources),
             "EXP graphics file length changed")
-    return outputs, {"changed": changes, "selected_images": len(regions),
+    return outputs, {"changed": changes, "selected_images": len(regions), "derived_glows": sorted(derived_glows),
                      "mask_file_sizes_palettes_and_uvs_preserved": True,
                      "scope": "Masks re-extracted; JPEG fixed dimensions/source window; title ARX roundtrip; no GPU"}

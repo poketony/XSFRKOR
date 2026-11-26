@@ -6,5 +6,5 @@ from pathlib import Path
 TOOLS = Path(__file__).resolve().parents[1]
 REPO = TOOLS.parent
 DATA = TOOLS / "build_data"
-WORK = REPO / "rebuilt/.work"
+WORK = REPO / ".build-cache"
 CAMPAIGN_MODULES = Path(__file__).resolve().parent / "mini_campaign"

@@ -32,6 +32,8 @@ NUMBERS = {0x683000: ("COUNT", 2, b"00"), 0x696998: ("COUNT", 2, b"00"),
            0x3e6f88: ("CAMPAIGN", 18, b"01")}
 # These complete, read-only renderer inputs have one verified base-pointer consumer each.
 DONORS = (0x682bd0, 0x687928)
+# Disjoint slots in the file-backed alignment gap between .lit4 and .sdata.
+COUNT_PADDING = {0x683000: (0x694fd0, 32), 0x696998: (0x694ff0, 16)}
 
 
 @dataclass(frozen=True)
@@ -233,12 +235,34 @@ def tail_has_reference(sources, start, end):
     return bool(reference_candidates(sources, set(range(start, end))))
 
 
+def count_padding_offset(elf, address, capacity):
+    lit, small = elf.named[".lit4"], elf.named[".sdata"]
+    offset = small[4] + address - small[3]
+    require(lit[3] + lit[5] <= address
+            and lit[4] + lit[5] <= offset
+            and address + capacity <= small[3],
+            "EXP item-count alignment gap differs")
+    phoff = struct.unpack_from("<I", elf.data, 28)[0]
+    stride, count = struct.unpack_from("<HH", elf.data, 42)
+    segments = (struct.unpack_from("<8I", elf.data, phoff + index * stride) for index in range(count))
+    require(any(kind == 1 and flags & 2 and 0 <= offset - start <= size - capacity
+                and segment_address + offset - start == address
+                for kind, start, segment_address, _, size, _, flags, _ in segments),
+            "EXP item-count padding is not in a writable load segment")
+    require(elf.data[offset:offset + capacity] == bytes(capacity), "EXP item-count padding is occupied")
+    return offset
+
+
 def rebuild(sources, replacements, mapping=None):
     rows = {row.address: row for row in entries(sources)}
     require(set(replacements) <= set(rows), "Unknown EXP embedded translation target")
     prepared = {address: encode(replacements[address], rows[address], mapping) for address in sorted(replacements)}
     prepared = {address: item for address, item in prepared.items() if item[0] != rows[address].raw}
     interiors = {target for address in prepared for target in range(address + 1, address + rows[address].span)}
+    count_padding = {address: (target, capacity) for address, (target, capacity) in COUNT_PADDING.items()
+                     if address in prepared and rows[address].span <= len(prepared[address][0]) < capacity}
+    for target, capacity in count_padding.values():
+        interiors.update(range(target, target + capacity))
     references = reference_candidates(sources, interiors) if interiors else set()
     require(not references,
             "EXP embedded string has an interior reference candidate; dedicated analysis needed: "
@@ -256,6 +280,9 @@ def rebuild(sources, replacements, mapping=None):
             donors.append([start, end, address])
     for address, (raw, _) in prepared.items():
         if len(raw) < rows[address].span:
+            continue
+        if address in count_padding:
+            locations[address] = count_padding[address][0]
             continue
         if address not in NUMBERS:
             require(address in literal.RELOCATABLE,
@@ -277,8 +304,10 @@ def rebuild(sources, replacements, mapping=None):
         output[at:at + rows[address].span] = bytes(rows[address].span)
     writes = dict(prepared)
     writes.update({address: (raw, None) for address, raw in extra.items()})
+    file_offsets = {address: count_padding_offset(elf, *count_padding[address]) if address in count_padding
+                    else elf.offset(locations[address]) for address in writes}
     for address, (raw, position) in writes.items():
-        at = elf.offset(locations[address])
+        at = file_offsets[address]
         output[at:at + len(raw) + 1] = raw + b"\0"
         if address == 0x683000:
             pointer_pair(output, elf, 0x1ee07c, 0x1ee09c, locations[address])
@@ -300,7 +329,7 @@ def rebuild(sources, replacements, mapping=None):
                 output[start:start + 0x44] = short_count_block(target, position)
     literal_sites = literal.patch_references(output, elf, locations)
     for address, (raw, _) in writes.items():
-        require(audit.control_text(output, elf.offset(locations[address]))[0] == raw,
+        require(audit.control_text(output, file_offsets[address])[0] == raw,
                 "EXP embedded relocated text readback differs")
     boot = bytearray(sources["OV02.OVL"])
     changed_boot = [address for address in prepared if address in BOOT]

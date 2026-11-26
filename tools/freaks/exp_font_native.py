@@ -4,6 +4,7 @@ import json
 import struct
 
 
+from audit_exp_strings import control_text
 from build_paths import DATA, REPO
 from unpack_disc import file_hash, require
 from verify_codecs import Native
@@ -69,7 +70,10 @@ class FontMachine:
             uc.reg_write(mips.UC_MIPS_REG_PC, 0x1978fc)
 
     def render(self, text):
-        require(len(text) < 65536 and b"\0" not in text, "EXP font probe text is too large or contains NUL")
+        require(len(text) < 65536, "EXP font probe text is too large")
+        if b"\0" in text:
+            require(control_text(text + b"\0", 0, len(text) + 1)[0] == text,
+                    "EXP font probe contains a premature terminator")
         self.glyphs = []
         self.uc.mem_write(SCRATCH, bytes(0x100))
         self.uc.mem_write(SCRATCH + 0x18, b"\x06")

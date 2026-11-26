@@ -2,6 +2,7 @@
 *.partial
 __pycache__/
 /rebuilt/
+/.build-cache/
 /build.json
 /codex-lab/freaks/cleanup-stage/
 /codex-lab/freaks/ghidra/project/

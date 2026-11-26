@@ -16,6 +16,8 @@ TABLES = {
     "yosikawa/Tutorial.txd": (254, 0x6a1900, 0x2000, 0x227b00),
 }
 MAIN = "yosikawa/MainMenu.txd"
+UMN_CONFIRM = range(470, 478)
+UMN_LIST = range(480, 488)
 SLOT_IDS = frozenset((218, 539, 543, 544, 546, 547, 548))
 SLOT_CALLS = {0x232d18: 544, 0x232e74: 548, 0x234144: 546, 0x2341ec: 543,
               0x23433c: 539, 0x234968: 547, 0x236270: 218, 0x236324: 218}
@@ -135,14 +137,31 @@ def encode(text, name, index, mapping=None):
     return sb.encode(text, mapping), None
 
 
-def rebuild(data, name, translations, mapping=None):
+def umn_label_width(raw, index):
+    require(re.fullmatch(rb"(?:[\x20-\x22\x25-\x7e]|[\xa1-\xfe]{2})+", raw) is not None,
+            f"EXP MainMenu [{index}]: expected a plain U.M.N. label")
+    width = sum(8 if char == b" " else 15 for char in re.findall(rb"[\xa1-\xfe]{2}|.", raw))
+    require(width <= (228 if index in UMN_CONFIRM else 456),
+            f"EXP MainMenu [{index}]: U.M.N. label exceeds its centered field")
+    return width
+
+
+def rebuild(data, name, translations, mapping=None, *, umn_spacing=False):
     original = Table(data, name)
     require(set(translations) <= set(range(len(original.strings))), "Unknown EXP TXD entry")
     rows, numbers, changed = list(original.strings), dict(original.numbers), []
-    for index, text in translations.items():
-        require(CONTROL.findall(text) == CONTROL.findall(render(rows[index], name, index)),
-                f"EXP TXD control tokens changed at {index}")
-        raw, number = encode(text, name, index, mapping)
+    umn = set(UMN_CONFIRM) | set(UMN_LIST) if umn_spacing and name == MAIN else set()
+    for index in sorted(translations.keys() | umn):
+        raw, number = rows[index], None
+        if index in translations:
+            text = translations[index]
+            require(CONTROL.findall(text) == CONTROL.findall(render(rows[index], name, index)),
+                    f"EXP TXD control tokens changed at {index}")
+            raw, number = encode(text, name, index, mapping)
+        if index in umn:
+            label = re.sub(rb"^\$rx[+-]?\d+;", b"", raw) if index in UMN_CONFIRM else raw
+            width = umn_label_width(label, index)
+            raw = f"$rx{116 - width // 2};".encode("ascii") + label if index in UMN_CONFIRM else label
         if raw == rows[index]:
             continue
         changed.append({"index": index, "old_bytes": len(rows[index]), "bytes": len(raw)})

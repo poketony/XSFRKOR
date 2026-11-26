@@ -1,6 +1,7 @@
 """Build supported Freaks assets with paired resources and engine-specific fonts."""
 
 import argparse
+from importlib.metadata import version
 import json
 from pathlib import Path
 import sys
@@ -27,11 +28,13 @@ import ui_labels
 import mini_text
 import mini_validation_cache
 import mini_graphics
+import prepare_originals
 import save_assets
 import gothic_punctuation as punctuation
 import database_justify
 from label_native import verify as verify_labels, verify_notice
 from unpack_contents import digest
+from unpack_disc import file_hash, safe_path
 
 from build_paths import CAMPAIGN_MODULES, REPO, WORK
 from adv_format import encode_text, require
@@ -42,25 +45,21 @@ DEFAULT_FONTS = {
     "mini": mini_text.mf.DEFAULT_FONT,
     "exp": exp_font.DEFAULT_FONT,
 }
+OUTPUT_FORMAT = "FREAKS-ASSET-OUTPUTS-v1"
+UNIT_REPORTS = {
+    "shared": ("adv", "database", "system", "labels", "font", "graphics"),
+    "mini": ("mini",),
+    "exp": ("exp",),
+    "exp_graphics": ("exp_graphics",),
+    "save_icon": ("save_icon",),
+}
 
 
-def plan(adv_editors, database_editor, graphics_edits, font_path=None, *, system_editors=None, label_editors=None,
-         mini_editors=None, mini_graphics_edits=None, exp_editors=None, exp_txd_editors=None,
-         exp_field_editors=None, exp_batdat_editor=None, exp_movie_editors=None, exp_executable_editor=None,
-         exp_graphics_edits=None, save_icon_edit=None, mini_save_editor=None, progress=None, mini_campaign=None):
-    if progress is None:
-        progress = lambda message: None
-    fonts = {name: font_path if font_path is not None else path for name, path in DEFAULT_FONTS.items()}
+def plan_shared(adv_editors, database_editor, graphics_edits, font_path, system_editors, label_editors, progress):
     require(system_editors is None or set(system_editors) == set(system.COMPONENTS),
             "System editor set must contain exactly LNCH and ADV")
     require(label_editors is None or set(label_editors) == set(system.COMPONENTS),
             "Label editor set must contain exactly LNCH and ADV")
-    require(mini_editors is None or set(mini_editors) == {"SYSTEM", "DICTIONARY"},
-            "MINI editor set must contain exactly SYSTEM and DICTIONARY")
-    require((exp_editors is None) == (exp_txd_editors is None), "EXP SB and TXD editors must be supplied together")
-    require(exp_editors is not None or (exp_field_editors is None and exp_batdat_editor is None
-                                      and exp_movie_editors is None and exp_executable_editor is None),
-            "EXP field/battle/movie/executable text needs the EXP base editors")
     progress("[2/9] ADV text and shared font")
     original = db.original_data()
     translations = db.parse_editor(database_editor, original)
@@ -79,7 +78,8 @@ def plan(adv_editors, database_editor, graphics_edits, font_path=None, *, system
         labels[component] = ui_labels.parse_editor(editor, source, component)
         extra_characters.update(missing_characters(labels[component].values()))
     prepared, adv_report, font_report = adv.plan_rebuild(
-        adv_editors, fonts["shared"], extra_characters=extra_characters, font_size=17 if font_path is None else 18,
+        adv_editors, DEFAULT_FONTS["shared"] if font_path is None else font_path,
+        extra_characters=extra_characters, font_size=17 if font_path is None else 18,
         measure=punctuation.dialogue_width)
     mapping = {char: bytes.fromhex(code) for char, code in font_report["mapping"].items()} if font_report else {}
     font_data = next((data for path, data in prepared if path == WORK / "font/GOTHIC.bin"), None)
@@ -149,13 +149,28 @@ def plan(adv_editors, database_editor, graphics_edits, font_path=None, *, system
     final_database = outputs.get("DTB/DTB.ELF", original)
     database_report["native"] = verify_database(final_database, database_font)
     auxiliary = graphics.previews(outputs, graphics_report)
+    for path, data in prepared:
+        if path.is_relative_to(WORK / "rebuilt"):
+            name = path.relative_to(WORK / "rebuilt").as_posix().removesuffix(".new")
+            require(name not in outputs, f"Conflicting pipeline output: {name}")
+            outputs[name] = data
+        else:
+            auxiliary[path] = data
+    return outputs, auxiliary, {"adv": adv_report, "database": database_report, "system": system_report,
+                                "labels": label_report, "font": font_report, "graphics": graphics_report}
+
+
+def plan_mini(mini_editors, font_path, graphics_edits, save_editor, progress, campaign_mode):
+    require(mini_editors is None or set(mini_editors) == {"SYSTEM", "DICTIONARY"},
+            "MINI editor set must contain exactly SYSTEM and DICTIONARY")
     progress("[6/9] MINI text, font and graphics")
     mini_outputs, mini_auxiliary, mini_report = mini_text.plan(
         system_editor=mini_editors["SYSTEM"] if mini_editors is not None else None,
-        dictionary_editor=mini_editors["DICTIONARY"] if mini_editors is not None else None, font_path=fonts["mini"],
-        graphics_edits=mini_graphics_edits, save_editor=mini_save_editor)
-    if mini_campaign is not None:
-        require(mini_campaign in ("verify", "rebuild"), "Unknown MINI campaign build mode")
+        dictionary_editor=mini_editors["DICTIONARY"] if mini_editors is not None else None,
+        font_path=DEFAULT_FONTS["mini"] if font_path is None else font_path,
+        graphics_edits=graphics_edits, save_editor=save_editor)
+    if campaign_mode is not None:
+        require(campaign_mode in ("verify", "rebuild"), "Unknown MINI campaign build mode")
         progress("[6/9] MINI Korean campaign and versus stages")
         sys.path.insert(0, str(CAMPAIGN_MODULES))
         from build_958 import CAMPAIGN, plan as plan_campaign
@@ -181,7 +196,7 @@ def plan(adv_editors, database_editor, graphics_edits, font_path=None, *, system
             "word_popup_layout": campaign["word_popup_layout"],
             "final_resource_heap": campaign["final_resource_heap"],
         }
-        if mini_campaign == "verify":
+        if campaign_mode == "verify":
             from verify_958 import verify as verify_campaign
             checked = verify_campaign(elf, rom, dictionary, stages, campaign)
             summary.update(route_moves=len(checked["native_route_steps"]), versus_openings=len(checked["versus"]),
@@ -191,45 +206,186 @@ def plan(adv_editors, database_editor, graphics_edits, font_path=None, *, system
                      f"{summary['cursor_transfers']} cursor transfers")
         else:
             require_safe(elf)
-    require(not set(mini_outputs) & set(outputs) and not set(mini_auxiliary) & set(auxiliary),
-            "Conflicting MINI pipeline output")
-    outputs.update(mini_outputs)
-    auxiliary.update(mini_auxiliary)
-    progress("[7/9] EXP text, fonts and graphics")
-    exp_report = None
-    if exp_editors is not None:
-        exp_outputs, exp_report = exp_scripts.plan_rebuild(exp_editors, fonts["exp"], txd_editors=exp_txd_editors,
-                                                          field_editors=exp_field_editors, batdat_editor=exp_batdat_editor,
-                                                          movie_editors=exp_movie_editors,
-                                                          executable_editor=exp_executable_editor)
-        require(not set(exp_outputs) & set(outputs), "Conflicting EXP pipeline output")
-        outputs.update(exp_outputs)
-    exp_graphics_outputs, exp_graphics_report = exp_graphics.plan(exp_graphics_edits or {})
-    require(not set(exp_graphics_outputs) & set(outputs), "Conflicting EXP text/graphics output")
-    outputs.update(exp_graphics_outputs)
-    progress("[8/9] Save icon and output checks")
-    save_outputs, save_report = save_assets.plan_icon(save_icon_edit)
-    require(not set(save_outputs) & set(outputs), "Conflicting save-icon output")
-    outputs.update(save_outputs)
-    for path, data in prepared:
-        if path.is_relative_to(WORK / "rebuilt"):
-            name = path.relative_to(WORK / "rebuilt").as_posix().removesuffix(".new")
-            require(name not in outputs, f"Conflicting pipeline output: {name}")
-            outputs[name] = data
-        else:
-            auxiliary[path] = data
-    report = {"scope": "ADV scripts, launcher/ADV labels, DTB database, system messages/options, shared GOTHIC, selected LNCH/ADV/DTB graphics, shared browser icon, MINI definitions/audited UI and browser title, separate font and selected sprites, EXP SB/BIN/TXD/slot writer, field/battle/movie/embedded text, paired OV02, movie allocation, separate fonts and selected EXP graphics",
-              "adv": adv_report, "database": database_report, "system": system_report, "labels": label_report, "font": font_report,
-              "graphics": graphics_report, "mini": mini_report, "exp": exp_report,
-              "exp_graphics": exp_graphics_report,
-              "save_icon": save_report,
-              "outputs": [{"path": name, "size": len(data), "sha256": digest(data)} for name, data in sorted(outputs.items())]}
+    return mini_outputs, mini_auxiliary, {"mini": mini_report}
+
+
+def plan_exp(editors, font_path, *, txd_editors, field_editors, batdat_editor, movie_editors, executable_editor):
+    require((editors is None) == (txd_editors is None), "EXP SB and TXD editors must be supplied together")
+    require(editors is not None or all(value is None for value in
+            (field_editors, batdat_editor, movie_editors, executable_editor)),
+            "EXP field/battle/movie/executable text needs the EXP base editors")
+    if editors is None:
+        return {}, {}, {"exp": None}
+    outputs, report = exp_scripts.plan_rebuild(
+        editors, DEFAULT_FONTS["exp"] if font_path is None else font_path, txd_editors=txd_editors,
+        field_editors=field_editors, batdat_editor=batdat_editor, movie_editors=movie_editors,
+        executable_editor=executable_editor)
+    return outputs, {}, {"exp": report}
+
+
+def plan_exp_graphics(edits):
+    outputs, report = exp_graphics.plan(edits or {})
+    return outputs, {}, {"exp_graphics": report}
+
+
+def plan_save_icon(edit):
+    outputs, report = save_assets.plan_icon(edit)
+    return outputs, {}, {"save_icon": report}
+
+
+def output_rows(outputs):
+    return [{"path": name, "size": len(data), "sha256": digest(data)} for name, data in sorted(outputs.items())]
+
+
+def plan(adv_editors, database_editor, graphics_edits, font_path=None, *, system_editors=None, label_editors=None,
+         mini_editors=None, mini_graphics_edits=None, exp_editors=None, exp_txd_editors=None,
+         exp_field_editors=None, exp_batdat_editor=None, exp_movie_editors=None, exp_executable_editor=None,
+         exp_graphics_edits=None, save_icon_edit=None, mini_save_editor=None, progress=None, mini_campaign=None):
+    if progress is None:
+        progress = lambda message: None
+    jobs = (
+        lambda: plan_shared(adv_editors, database_editor, graphics_edits, font_path, system_editors, label_editors, progress),
+        lambda: plan_mini(mini_editors, font_path, mini_graphics_edits, mini_save_editor, progress, mini_campaign),
+        lambda: plan_exp(exp_editors, font_path, txd_editors=exp_txd_editors, field_editors=exp_field_editors,
+                         batdat_editor=exp_batdat_editor, movie_editors=exp_movie_editors,
+                         executable_editor=exp_executable_editor),
+        lambda: plan_exp_graphics(exp_graphics_edits), lambda: plan_save_icon(save_icon_edit),
+    )
+    outputs, auxiliary, report = {}, {}, {}
+    for job in jobs:
+        fresh, evidence, details = job()
+        require(not outputs.keys() & fresh.keys() and not auxiliary.keys() & evidence.keys(),
+                "Conflicting pipeline output")
+        outputs.update(fresh)
+        auxiliary.update(evidence)
+        report.update(details)
+    report["outputs"] = output_rows(outputs)
     return outputs, auxiliary, report
 
 
 def current_inputs(workspace=REPO):
     editors = {name: (workspace / "text" / (Path(name).stem + ".txt")).read_text(encoding="utf-8") for name in adv.ORIGINALS}
     return editors, (workspace / "text/DATABASE.txt").read_text(encoding="utf-8"), graphics.load_edits(workspace / "graphics")
+
+
+def input_fingerprints(workspace, font_path):
+    tools = workspace / "tools"
+    fixed = ("Rebuild.bat", "tools/rebuild_assets.py", "tools/requirements.txt")
+    files = [workspace / name for name in fixed]
+    files.extend((workspace / "text").rglob("*.txt"))
+    for directory in (workspace / "graphics", workspace / "graphics/EXP"):
+        files.extend(path for path in directory.glob("*") if path.name.casefold().endswith("_kor.png"))
+    files.extend((tools / "freaks").rglob("*.py"))
+    files.extend(path for path in (tools / "build_data").rglob("*") if path.is_file() and path.suffix != ".md")
+    icon = Path(save_assets.IMAGE).stem.casefold() + "_kor.png"
+
+    def owners(name, path):
+        if name.startswith("text/EXP/"):
+            return ("exp",)
+        if name.startswith("text/"):
+            return ("mini",) if path.name.upper().startswith("MINI_") else ("shared",)
+        if name.startswith("graphics/EXP/"):
+            return ("exp_graphics",)
+        if name.startswith("graphics/"):
+            if path.name.casefold() == icon:
+                return ("save_icon",)
+            return ("mini",) if path.name.upper().startswith("MINI") else ("shared",)
+        if name.startswith(("tools/freaks/mini_", "tools/build_data/mini/")) or name == "tools/freaks/wwrom.py":
+            return ("mini",)
+        if name.startswith("tools/freaks/exp_graphics") or name == "tools/build_data/exp/graphics-selection.json":
+            return ("exp_graphics",)
+        if name.startswith(("tools/freaks/exp_", "tools/freaks/audit_exp_", "tools/build_data/exp/")):
+            return ("exp",)
+        # Shared or unclassified tools invalidate every unit conservatively.
+        return UNIT_REPORTS
+
+    by_unit = {unit: {} for unit in UNIT_REPORTS}
+    for path in sorted(files):
+        name = path.relative_to(workspace).as_posix()
+        checksum = file_hash(path)
+        for unit in owners(name, path):
+            by_unit[unit][name] = checksum
+    environment = (sys.version, sys.platform,
+                   {name: version(name) for name in ("capstone", "fonttools", "numpy", "Pillow", "unicorn")})
+    fonts = DEFAULT_FONTS if font_path is None else {"override": Path(font_path)}
+    font_ids = {name: (str(path.resolve()), file_hash(path)) for name, path in fonts.items()}
+    for unit in DEFAULT_FONTS:
+        by_unit[unit]["font"] = (font_path is None, font_ids[unit if font_path is None else "override"])
+    return {unit: digest(json.dumps((environment, entries), sort_keys=True).encode("utf-8"))
+            for unit, entries in by_unit.items()}
+
+
+def last_success(workspace):
+    try:
+        saved = json.loads((workspace / "build.json").read_bytes())
+        if saved["format"] != OUTPUT_FORMAT:
+            return None
+        report_bytes = (WORK / "evidence/pipeline-rebuild.json").read_bytes()
+        if digest(report_bytes) != saved["report_sha256"]:
+            return None
+        report = json.loads(report_bytes)
+        if report["outputs"] != saved["outputs"] or set(report["units"]) != set(UNIT_REPORTS):
+            return None
+        names = [row["path"] for row in report["outputs"]]
+        owned = [name for record in report["units"].values() for name in record["outputs"]]
+        if len(set(names)) != len(names) or sorted(owned) != sorted(names):
+            return None
+        return report
+    except (OSError, ValueError, TypeError, KeyError, AttributeError):
+        return None
+
+
+def reusable_rows(workspace, previous, unit, fingerprint):
+    if previous is None:
+        return None
+    out_root = workspace / "rebuilt"
+    try:
+        record = previous["units"][unit]
+        if record["inputs_sha256"] != fingerprint or not all(key in previous for key in UNIT_REPORTS[unit]):
+            return None
+        owned = set(record["outputs"])
+        rows = [row for row in previous["outputs"] if row["path"] in owned]
+        for row in rows:
+            path = safe_path(out_root, row["path"])
+            if (not row["path"].startswith(("SLPS_", "ADV/", "LNCH/", "DTB/", "MINI/", "EXP/"))
+                    or not path.is_file() or path.stat().st_size != row["size"]
+                    or path.with_name(path.name + ".partial").exists() or file_hash(path) != row["sha256"]):
+                return None
+        return rows
+    except (OSError, ValueError, TypeError, KeyError):
+        return None
+
+
+def workspace_jobs(workspace, font_path, mode, progress):
+    def read(name):
+        return (workspace / "text" / name).read_text(encoding="utf-8")
+
+    def exp_editors(names):
+        return {name: read(exp_scripts.editor_name(name)) for name in names}
+
+    def shared():
+        return plan_shared(*current_inputs(workspace), font_path,
+                           {c: read(system.editor_path(c).name) for c in system.COMPONENTS},
+                           {c: read(ui_labels.editor_path(c).name) for c in system.COMPONENTS}, progress)
+
+    def mini():
+        with mini_validation_cache.reuse(mode == "rebuild", progress) as checks:
+            outputs, auxiliary, report = plan_mini(
+                {key: read("MINI_" + key + ".txt") for key in ("SYSTEM", "DICTIONARY")},
+                font_path, mini_graphics.load_edits(workspace / "graphics"), read(save_assets.EDITOR), progress, mode)
+        if checks is not None:
+            report["mini"]["validation_cache"] = {"reused": checks.hits, "fresh": checks.misses}
+        return outputs, auxiliary, report
+
+    def exp():
+        return plan_exp(exp_editors(exp_scripts.editors()), font_path, txd_editors=exp_editors(exp_txd.TABLES),
+                        field_editors=exp_editors(exp_field.PROFILES), movie_editors=exp_editors(exp_movie.editors()),
+                        batdat_editor=read(exp_scripts.editor_name(exp_batdat.NAME)),
+                        executable_editor=read(exp_executable.EDITOR))
+
+    return {"shared": shared, "mini": mini, "exp": exp,
+            "exp_graphics": lambda: plan_exp_graphics(exp_graphics.load_edits(workspace / "graphics")),
+            "save_icon": lambda: plan_save_icon(save_assets.load_edit(workspace / "graphics"))}
 
 
 def execute(mode, font_path=None, *, workspace=REPO):
@@ -242,44 +398,44 @@ def execute(mode, font_path=None, *, workspace=REPO):
         print(f"[{monotonic() - started:7.1f}s] {message}", flush=True)
 
     progress(f"[START] {mode.upper()}: {workspace}")
-    progress("[1/9] Reading TXT and PNG inputs")
-    systems = {c: (workspace / "text" / system.editor_path(c).name).read_text(encoding="utf-8") for c in system.COMPONENTS}
-    labels = {c: (workspace / "text" / ui_labels.editor_path(c).name).read_text(encoding="utf-8") for c in system.COMPONENTS}
-    mini = {"SYSTEM": (workspace / "text/MINI_SYSTEM.txt").read_text(encoding="utf-8"),
-            "DICTIONARY": (workspace / "text/MINI_DICTIONARY.txt").read_text(encoding="utf-8")}
-    exp = {name: (workspace / "text" / exp_scripts.editor_name(name)).read_text(encoding="utf-8")
-           for name in exp_scripts.editors()}
-    menus = {name: (workspace / "text" / exp_scripts.editor_name(name)).read_text(encoding="utf-8")
-             for name in exp_txd.TABLES}
-    fields = {name: (workspace / "text" / exp_scripts.editor_name(name)).read_text(encoding="utf-8")
-              for name in exp_field.PROFILES}
-    battle = (workspace / "text" / exp_scripts.editor_name(exp_batdat.NAME)).read_text(encoding="utf-8")
-    movies = {name: (workspace / "text" / exp_scripts.editor_name(name)).read_text(encoding="utf-8")
-              for name in exp_movie.editors()}
-    embedded = (workspace / "text" / exp_executable.EDITOR).read_text(encoding="utf-8")
-    with mini_validation_cache.reuse(mode == "rebuild", progress) as checks:
-        outputs, auxiliary, report = plan(*current_inputs(workspace), font_path=font_path, system_editors=systems,
-                                      label_editors=labels, mini_editors=mini,
-                                      mini_graphics_edits=mini_graphics.load_edits(workspace / "graphics"),
-                                      exp_editors=exp, exp_txd_editors=menus,
-                                      exp_field_editors=fields, exp_batdat_editor=battle, exp_movie_editors=movies,
-                                      exp_executable_editor=embedded,
-                                      exp_graphics_edits=exp_graphics.load_edits(workspace / "graphics"),
-                                      save_icon_edit=save_assets.load_edit(workspace / "graphics"),
-                                      mini_save_editor=(workspace / "text" / save_assets.EDITOR).read_text(encoding="utf-8"),
-                                          progress=progress, mini_campaign=mode)
-    if checks is not None:
-        report["validation_cache"] = {"scope": "MINI native definitions, dictionary records, whole-resource heap and sprites",
-                                      "reused": checks.hits, "fresh": checks.misses}
+    prepare_originals.check()
+    rebuilding = mode == "rebuild"
+    inputs = input_fingerprints(workspace, font_path) if rebuilding else {}
+    previous = last_success(workspace) if rebuilding else None
+    outputs, rows, units, report = {}, {}, {}, {}
+    rebuilt_units = []
+    for unit, build in workspace_jobs(workspace, font_path, mode, progress).items():
+        known = reusable_rows(workspace, previous, unit, inputs[unit]) if rebuilding else None
+        if known is not None:
+            progress(f"[CACHE] {unit}: reused {len(known)} verified outputs")
+            details = {key: previous[key] for key in UNIT_REPORTS[unit]}
+        else:
+            progress(f"[BUILD] {unit}")
+            fresh, _, details = build()
+            outputs.update(fresh)
+            known = output_rows(fresh)
+            rebuilt_units.append(unit)
+        names = [row["path"] for row in known]
+        require(not rows.keys() & set(names), "Conflicting incremental pipeline output")
+        rows.update((row["path"], row) for row in known)
+        units[unit] = {"inputs_sha256": inputs.get(unit), "outputs": names}
+        report.update(details)
+    if not rebuilt_units:
+        progress(f"[PASS] All {len(rows)} outputs unchanged; no files written")
+        return previous
+    report.update({"units": units, "outputs": [rows[name] for name in sorted(rows)]})
     if mode == "rebuild":
+        require(inputs == input_fingerprints(workspace, font_path),
+                "Build inputs changed during rebuild; rerun with the final TXT/PNG files")
         progress("[9/9] Writing verified files and reports")
         for index, (name, data) in enumerate(outputs.items(), 1):
             write_generated(workspace / "rebuilt" / name, data)
             progress(f"[WRITE {index}/{len(outputs)}] {name}")
-        write_generated(WORK / "evidence/pipeline-rebuild.json",
-                        (json.dumps(report, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
+        report_bytes = (json.dumps(report, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+        write_generated(WORK / "evidence/pipeline-rebuild.json", report_bytes)
         write_generated(workspace / "build.json",
-                        (json.dumps({"format": "FREAKS-ASSET-OUTPUTS-v1", "outputs": report["outputs"]},
+                        (json.dumps({"format": OUTPUT_FORMAT, "report_sha256": digest(report_bytes),
+                                     "outputs": report["outputs"]},
                                     ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
     else:
         progress("[9/9] Verification complete; no files written")
@@ -308,7 +464,7 @@ def execute(mode, font_path=None, *, workspace=REPO):
     print(f"[EXP GRAPHICS] {len(report.get('exp_graphics', {}).get('changed', []))} changed images")
     print(f"[SAVE] Shared icon changed: {report.get('save_icon', {}).get('changed', False)}; "
           f"MINI browser title changed: {report['mini'].get('save', {}).get('changed', False)}")
-    print(f"[PASS] {len(outputs)} outputs; shared font, database links and GRP/ELF references agree")
+    print(f"[PASS] {len(rows)} outputs ({len(outputs)} in rebuilt units)")
     print("[NOTE] Apply the listed outputs manually, then use the independent ROM builder.")
     if mode == "verify":
         print("[NO OUTPUT]")

@@ -9,6 +9,8 @@ from exp_movie_native import MovieMachine
 import exp_executable as executable
 from exp_executable_native import ExecutableMachine
 import exp_font
+import exp_runtime
+from exp_runtime_native import center_title, verify as verify_exp_runtime
 import exp_sb as sb
 import exp_txd as txd
 from unpack_disc import require
@@ -114,9 +116,12 @@ def plan_rebuild(editors, font_path=None, *, txd_editors=None, field_editors=Non
                         "source_size": len(sources[name]), "size": len(output), "limit": limit})
     if fonts:
         outputs.update({f"EXP/FILES/font{index}.tex": data for index, data in enumerate(fonts)})
+    executable_build = (executable.rebuild(executable_sources, embedded, mapping)
+                        if executable_sources is not None else None)
+    umn_spacing = bool(executable_build is not None and executable_build[2]["changed"] and txd.MAIN in menus)
     menu_report, slot_patch = [], False
     for name, entries in menus.items():
-        output, report = txd.rebuild(txd_sources[name], name, entries, mapping)
+        output, report = txd.rebuild(txd_sources[name], name, entries, mapping, umn_spacing=umn_spacing)
         if report["changed"]:
             outputs["EXP/FILES/" + name] = output
             menu_report.append(dict(report, file=name))
@@ -137,8 +142,8 @@ def plan_rebuild(editors, font_path=None, *, txd_editors=None, field_editors=Non
             outputs["EXP/FILES/" + batdat.NAME] = output
             battle_report["native"] = BattleMachine(output).verify()
     executable_report = None
-    if executable_sources is not None:
-        elf_output, boot_output, executable_report = executable.rebuild(executable_sources, embedded, mapping)
+    if executable_build is not None:
+        elf_output, boot_output, executable_report = executable_build
         if executable_report["changed"]:
             outputs["EXP/EXP.ELF"] = elf_output
             if executable_report["paired_ov02"]:
@@ -179,9 +184,29 @@ def plan_rebuild(editors, font_path=None, *, txd_editors=None, field_editors=Non
         executable_report["boot_text_changed"] = executable_report["paired_ov02"]
         executable_report["paired_ov02"] = True
     if executable_report and executable_report["changed"]:
+        text_targets = {row["address"]: row["target"] for row in executable_report["changed"]}
+        game_elf = exp_runtime.patch(outputs["EXP/EXP.ELF"], executable_sources["OV01.OVL"],
+                                     text_targets, umn_spacing=umn_spacing)
+        active_fonts = fonts or exp_font.original_fonts()
+        menu = outputs.get("EXP/FILES/" + txd.MAIN)
+        if menu is not None:
+            strings = txd.Table(menu, txd.MAIN, slot_metadata=True).strings
+            game_elf, executable_report["title_centers"] = center_title(game_elf, active_fonts[-1], strings)
+        outputs["EXP/EXP.ELF"] = game_elf
+        battle_data = outputs.get("EXP/FILES/" + batdat.NAME)
+        enemies = [entry.raw for entry in batdat.BattleData(
+            batdat.original() if battle_data is None else battle_data).entries if entry.section == 1]
+        menu_tables = []
+        for name, source in (txd_sources or txd.originals()).items():
+            built = outputs.get("EXP/FILES/" + name)
+            menu_tables.append(txd.Table(source if built is None else built, name,
+                                         slot_metadata=built is not None and name == txd.MAIN and slot_patch))
+        executable_report["runtime"] = verify_exp_runtime(
+            executable_sources["EXP.ELF"], game_elf, active_fonts, executable_sources["OV01.OVL"], enemies,
+            text_targets, menu_tables, umn_spacing=umn_spacing)
         executable_report["native"] = []
-        for font in fonts or exp_font.original_fonts():
-            machine = ExecutableMachine(outputs["EXP/EXP.ELF"], font)
+        for font in active_fonts:
+            machine = ExecutableMachine(game_elf, font)
             widths, numeric = [], 0
             for row in executable_report["changed"]:
                 raw, _ = executable.encode(embedded[row["address"]], embedded_rows[row["address"]], mapping)

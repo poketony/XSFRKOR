@@ -1,4 +1,4 @@
-"""EXP's four 2-bit font planes; retain source text and reuse only unused kanji."""
+"""EXP's four 2-bit font planes; reuse unused kanji and match subtitle Latin."""
 
 from functools import lru_cache
 import json
@@ -27,6 +27,10 @@ KANJI_START, KANJI_END = 1024, 3989
 CELL_WIDTH, CELL_HEIGHT = 20, 24
 DEFAULT_FONT = DATA / "exp/exp-xs2-hangul.zlib"
 DEFAULT_FONT_HASH = "fb876ffc9d8b03e526395302b993814edb069191f0fcb3e933089f58bc99cde3"
+MOVIE_FONT = DATA / "exp/exp-xs2-font0.zlib"
+MOVIE_FONT_HASH = "bff1b9145aefc5aa2f5e09e98cbc57288ae53305d72f8db59d6528d3fd557c67"
+# Both ASCII and fullwidth Latin/digits select these same sheet-1 cells.
+MOVIE_LATIN = range(704, 766)
 
 
 def kanji_index(code):
@@ -108,10 +112,11 @@ class Font:
                 result.append(self.data[offset] >> shift & 3)
         return bytes(result)
 
-    def replace(self, glyphs):
+    def replace(self, glyphs, *, movie=False):
         output = bytearray(self.data)
         for index, pixels in glyphs.items():
-            require(KANJI_START <= index < KANJI_END and len(pixels) == CELL_WIDTH * CELL_HEIGHT
+            require((KANJI_START <= index < KANJI_END or (movie and index in MOVIE_LATIN))
+                    and len(pixels) == CELL_WIDTH * CELL_HEIGHT
                     and all(value < 4 for value in pixels), "Invalid EXP replacement glyph")
             for n, value in enumerate(pixels):
                 offset, shift = pixel_location(index, n % CELL_WIDTH, n // CELL_WIDTH)
@@ -188,6 +193,17 @@ def ported_glyphs():
     return {char: raw[index * 480:(index + 1) * 480] for index, (char, _) in enumerate(xs2_hangul.rows())}
 
 
+@lru_cache(maxsize=1)
+def ported_movie_glyphs():
+    data = MOVIE_FONT.read_bytes()
+    require(exp_sb.checksum(data) == MOVIE_FONT_HASH, "Ported XS2 subtitle glyph snapshot changed")
+    keys = [char for char, _ in xs2_hangul.rows()] + list(MOVIE_LATIN)
+    cell = CELL_WIDTH * CELL_HEIGHT
+    raw = zlib.decompress(data)
+    require(len(raw) == len(keys) * cell and max(raw) <= 3, "Ported XS2 subtitle pixel layout differs")
+    return {key: raw[index * cell:(index + 1) * cell] for index, key in enumerate(keys)}
+
+
 def render_glyphs(characters, font_path):
     if font_path is not None and Path(font_path) == DEFAULT_FONT:
         glyphs = ported_glyphs()
@@ -219,13 +235,22 @@ def prepare_font(characters, protected, font_path):
         return {}, (), None
     glyphs = render_glyphs(mapping, font_path)
     by_index = {kanji_index(mapping[char]): pixels for char, pixels in glyphs.items()}
-    outputs = tuple(Font(data).replace(by_index) for data in originals)
+    default = Path(font_path) == DEFAULT_FONT
+    if default:
+        snapshot = ported_movie_glyphs()
+        movie = {kanji_index(code): snapshot[char] for char, code in mapping.items()}
+        movie.update({index: snapshot[index] for index in MOVIE_LATIN})
+    else:
+        movie = by_index
+    outputs = (Font(originals[0]).replace(movie, movie=default), Font(originals[1]).replace(by_index))
     report = {"characters": len(mapping), "retained_kanji_cells": len(protected),
               "free_kanji_cells": KANJI_END - KANJI_START - len(protected),
               "mapping": {char: value.hex().upper() for char, value in mapping.items()},
               "font_sha256": exp_sb.checksum(Path(font_path).read_bytes()),
-              "font_size": 20 if Path(font_path) == DEFAULT_FONT else 18,
-              "font_source": "XS2 approved Pretendard SemiBold pixels" if Path(font_path) == DEFAULT_FONT else "TTF/OTF",
+              "font_size": 20 if default else 18,
+              "font_source": "XS2 approved Pretendard SemiBold pixels" if default else "TTF/OTF",
               "baseline": 19, "cell": [20, 24], "visible_width": 19,
               "new_font_sizes": [len(data) for data in outputs], "executable_modified": False}
+    if default:
+        report["movie_font"] = {"source": "XS2 font0test", "sha256": MOVIE_FONT_HASH, "latin_cells": len(MOVIE_LATIN)}
     return mapping, outputs, report

@@ -116,8 +116,8 @@ def main(workspace=None):
         return
     if args.iso is not None or args.source_tree is not None:
         parser.error("--iso and --source-tree are only for prepare")
-    prepare_originals.check()
     if args.mode == "extract":
+        prepare_originals.check()
         extract(workspace)
     else:
         rebuild_pipeline.execute(args.mode, args.font, workspace=workspace)
