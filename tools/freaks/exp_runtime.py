@@ -27,9 +27,20 @@ MOVIE_REFS = ((0x1D6C78, 0x2B21F8, 0x1D6CA8, 3), (0x1D6CB0, 0x2B2228, 0x1D6CEC, 
 # SELECT label and continuation, title-return line, START/cancel line.
 GAME_PAUSE_REFS = ((0x1D6A34, 0x1D6A44, 17, 0x2B2160), (0x1D6A3C, 0x1D6A78, 18, 0x2B2180),
                    (0x1D6B00, 0x1D6B10, 7, 0x2B21A0), (0x1D6B08, 0x1D6B20, 16, 0x2B21C0))
+# Draw call, original string, base register supplying A3 (including the delay slot).
+ARTWORK_CALLS = ((0x1E7638, 0x682BD0, 17), (0x1E7F08, 0x682C48, 19),
+                 (0x1E7E9C, 0x682CC0, 16), (0x1E8400, 0x682D70, 20),
+                 (0x1E8394, 0x682DC0, 16))
+# Zero-filled on disk between the main RW segment and the embedded overlay.
+ARTWORK_FILE, ARTWORK_BASE, ARTWORK_CAPACITY = 0x578800, 0x9BEE00, 0x400
+ARTWORK_WRAPPER = RX_BASE + 0xEC0
 # Queue callers for item names, results, save/load, title and settings.
-SPACE_CALLS = (0x21AB28, 0x22F1D0, 0x233124, 0x233638, 0x2337DC, 0x2337FC,
-               0x232994, 0x2339E8, 0x233A0C, 0x233A74, 0x233EB4,
+RESULT_SPACE_CALLS = (0x22F1D0, 0x22F3B0)  # reward name and overflow warning
+CONFIRMATION_DRAW = 0x232994
+MAINMENU_BASE = 0x69F100
+SETTINGS_EXIT_ID = 214
+SPACE_CALLS = (0x21AB28, 0x233124, 0x233638, 0x2337DC, 0x2337FC,
+               0x2339E8, 0x233A0C, 0x233A74, 0x233EB4,
                0x21ED88, 0x21EDC4, 0x21EE00,
                0x2359FC, 0x235A9C, 0x235AC8, 0x235B0C, 0x235B84, 0x235BA0,
                0x235BEC, 0x235C34, 0x235C50, 0x235CFC, 0x235D18,
@@ -43,12 +54,24 @@ MENU_BODY_SPACE_CALLS = (
     0x21C750, 0x21CB0C, 0x21CBAC, 0x21CEF4, 0x21D3E4, 0x21D8B0, 0x21DCF8,  # skills
     0x21E57C, 0x21E5D4, 0x21E7D4,  # status
 )
+DETAIL_SPACE_CALLS = (
+    0x21CF98, 0x21CFC0, 0x21CFE8, 0x21D010,  # target/zone/type/range
+    0x21D48C, 0x21D4AC, 0x21D920, 0x21D948, 0x21D970, 0x21DDA4, 0x21DDCC, 0x21DDF4,
+    0x21D0CC, 0x21D614, 0x21DA2C, 0x21DEB4,  # condition/effect
+)
+DETAIL_SPACE_TAILS = (0x21D124, 0x20FD74, 0x20FE04)  # effect and equipment footer
+ATTRIBUTE_ADVANCES = ((0x21D08C, 0x21D098), (0x21D57C, 0x21D588),
+                      (0x21D9EC, 0x21D9F8), (0x21DE74, 0x21DE80))
+CONDITION_ADVANCE = (0x21D5D8, 0x21D5E0)
+ATTRIBUTE_SEPARATOR = 0x696C48
 MENU_PAD_APPEND = 0x222B78
 MENU_PAD_HELPER = RX_BASE + 0x600
 MENU_NUMBER_FORMAT = 0x2106E0
 MENU_NUMBER_APPENDS = (0x2107DC, 0x210854, 0x2108F8, 0x212A60, 0x212B60)
 MENU_INDENT_APPENDS = ((0x214624, 0x696AE8, b"\n\n "), (0x2146DC, 0x696AF0, b"\n "))
 UMN_WIDTH = RX_BASE + 0x680
+DETAIL_ADVANCE = UMN_WIDTH + 0x10
+MENU_LABEL_WIDTH = DETAIL_ADVANCE + 0x34
 UMN_WIDTH_CALL, UMN_CENTER_CODE, UMN_LIST_CALL = 0x20BB3C, 0x20BB48, 0x20BB78
 CF_CLIP = 0x27C550
 CF_RESTORE = 0x27C588
@@ -297,17 +320,19 @@ def font_payload():
         'original', jump(MENU_PAD_APPEND), 0,
     ])
     assert MENU_PAD_HELPER + len(append_pad) <= UMN_WIDTH
-    # Match the fixed zoom13 menu renderer, rounding each glyph separately.
+    # Match fixed-width draws, rounding each glyph separately at zoom12/13.
     umn_width, _ = assemble(UMN_WIDTH, [
+        reg(0x21, 8, 4), imm(9, 9, 0, 15), jump(MENU_LABEL_WIDTH), imm(9, 10, 0, 8),
+    ])
+    label_width, _ = assemble(MENU_LABEL_WIDTH, [
         reg(0x21, 2, 0),
-        'next', imm(0x24, 8, 4, 0), (4, 8, 0, 'done'), imm(9, 4, 4, 1),
-        imm(0x0B, 3, 8, 128), imm(0x0E, 3, 3, 1), reg(0x21, 4, 4, 3),
-        imm(0x0E, 8, 8, 32), imm(0x0B, 8, 8, 1), reg(0, 3, 0, 8, 3),
-        reg(0x23, 3, 3, 8), imm(9, 2, 2, 15),
-        ('j', 'next'), reg(0x23, 2, 2, 3),
+        'next', imm(0x24, 11, 8, 0), (4, 11, 0, 'done'), imm(9, 8, 8, 1),
+        imm(0x0E, 12, 11, 32), (0x14, 12, 0, 'next'), reg(0x21, 2, 2, 10),
+        imm(0x0B, 11, 11, 128), imm(0x0E, 11, 11, 1), reg(0x21, 8, 8, 11),
+        ('j', 'next'), reg(0x21, 2, 2, 9),
         'done', reg(8, 0, 31), 0,
     ])
-    assert UMN_WIDTH + len(umn_width) <= table
+    assert UMN_WIDTH + len(umn_width) == DETAIL_ADVANCE and MENU_LABEL_WIDTH + len(label_width) <= table
     # ASCII remap -> glyph indices, checked against the original renderer in
     # CPU tests. Zero means retain the full-width path. All indices < 192.
     indices = {32: 1, 33: 10, 34: 41, 35: 84, 36: 80, 37: 83, 38: 85, 39: 39,
@@ -382,7 +407,21 @@ def font_payload():
         imm(0x37, 20, 29, 0x20), imm(0x37, 31, 29, 0x28),
         reg(8, 0, 31), imm(9, 29, 29, 0x40),
         'original', jump(QUEUE), 0,
+        # Match the live TXD entry; other confirmation bodies keep their inset.
+        'confirmation', *address(2, MAINMENU_BASE), imm(0x23, 3, 2, SETTINGS_EXIT_ID * 4),
+        reg(0x21, 3, 3, 2), (5, 6, 3, 'space'), 0,
+        ('j', 'space'), imm(9, 4, 4, -6),
     ])
+    # These callers use v0 as the advance of the label just queued.
+    detail_advance, _ = assemble(DETAIL_ADVANCE, [
+        imm(9, 29, 29, -0x20), imm(0x3F, 31, 29, 8),
+        reg(0x21, 8, 6), imm(9, 9, 0, 14),
+        0x0C000000 | MENU_LABEL_WIDTH >> 2, imm(9, 10, 0, 7),
+        imm(9, 2, 2, 1),
+        0x0C000000 | queue_labels['space'] >> 2, imm(0x2B, 2, 29, 0),
+        imm(0x23, 2, 29, 0), imm(0x37, 31, 29, 8), reg(8, 0, 31), imm(9, 29, 29, 0x20),
+    ])
+    assert DETAIL_ADVANCE + len(detail_advance) == MENU_LABEL_WIDTH
     # The shared draw tail still has the OV01 caller's RA. Keep the native
     # prefix in the same queue node, then scope the change to its name body.
     begin, _ = assemble(ENEMY_BEGIN, [
@@ -426,10 +465,11 @@ def font_payload():
     assert literals + len(controls) <= bias + 0xA00
     assert ENEMY_BEGIN + len(begin) <= ENEMY_END and ENEMY_END + len(end) <= ENEMY_QUEUE
     assert ENEMY_QUEUE + len(enemy_queue) <= ENEMY_CONTROLS
-    assert ENEMY_CONTROLS + len(enemy_text) <= HEAP_START
+    assert ENEMY_CONTROLS + len(enemy_text) <= ARTWORK_WRAPPER
     payload = bytearray(RX_BYTES)
     for location, value in ((marker, mark), (animated_comma, comma), (select, choose), (metric, measure),
-                            (MENU_PAD_HELPER, append_pad), (UMN_WIDTH, umn_width), (table, glyphs),
+                            (MENU_PAD_HELPER, append_pad), (UMN_WIDTH, umn_width),
+                            (DETAIL_ADVANCE, detail_advance), (MENU_LABEL_WIDTH, label_width), (table, glyphs),
                             (scope_callback, callback), (scope_queue, queue), (literals, controls),
                             (title_count, title_counter), (title_separator, title_text),
                             (ENEMY_BEGIN, begin), (ENEMY_END, end),
@@ -465,7 +505,7 @@ def patch(data, battle_overlay, text_targets=None, *, umn_spacing=False):
                                     0x3E717C, 0x70E830, 6, 0x1000)
             and 0x2B0580 + 0x70E830 == 0x9BEDB0 < RX_BASE,
             "EXP runtime load range changed")
-    write(0x2C, struct.pack("<H", 4), struct.pack("<H", 5))
+    write(0x2C, struct.pack("<H", 4), struct.pack("<H", 6))
     write(0xB4, bytes(32), words(1, RX_FILE, RX_BASE + RX_FILE, RX_BASE + RX_FILE,
                                 RX_BYTES, RX_BYTES, 5, 0x1000))
     write(elf.offset(0x12006C), address_words(4, 0x9BEDB0)[:4], address_words(4, HEAP_START)[:4])
@@ -485,8 +525,9 @@ def patch(data, battle_overlay, text_targets=None, *, umn_spacing=False):
     w(0x222938, 0xA3A00001, 0x08000000 | comma >> 2)
     w(0x22293C, 0x2415000F, 0)
 
-    for at in SPACE_CALLS + MENU_BODY_SPACE_CALLS:
+    for at in SPACE_CALLS + MENU_BODY_SPACE_CALLS + RESULT_SPACE_CALLS:
         jump(at, QUEUE, queues["space"])
+    jump(CONFIRMATION_DRAW, QUEUE, queues["confirmation" if umn_spacing else "space"])
     for at in SPACE_TAILS:
         jump(at, QUEUE, queues["space"], opcode=2)
     jump(0x222B2C, QUEUE, queues["help"])
@@ -503,6 +544,18 @@ def patch(data, battle_overlay, text_targets=None, *, umn_spacing=False):
                 "EXP scoped menu indent append differs")
         jump(at, MENU_PAD_APPEND, MENU_PAD_HELPER)
     if umn_spacing:
+        # The built MainMenu table has validated the measured fields.
+        for at in DETAIL_SPACE_CALLS:
+            jump(at, QUEUE, queues["space"])
+        for at in DETAIL_SPACE_TAILS:
+            jump(at, QUEUE, queues["space"], opcode=2)
+        write(elf.offset(ATTRIBUTE_SEPARATOR), b"\xa1\xbf\0", b"\xa1\xa6\0")
+        for call, advance in ATTRIBUTE_ADVANCES:
+            jump(call, QUEUE, DETAIL_ADVANCE)
+            w(advance, 0x2652000D, 0x02429021)  # addu s2,s2,v0
+        call, advance = CONDITION_ADVANCE
+        jump(call, QUEUE, DETAIL_ADVANCE)
+        w(advance, 0x26C400A0, 0x02A22021)  # addu a0,s5,v0 (label X)
         jump(UMN_WIDTH_CALL, MOVIE_WIDTH, UMN_WIDTH)
         write(elf.offset(UMN_CENTER_CODE),
               words(0x00021840, 0x00621821, 0x00031880, 0x00621821, 0x00031943),
@@ -589,6 +642,34 @@ def patch(data, battle_overlay, text_targets=None, *, umn_spacing=False):
         payload[cursor:cursor + len(literal)] = literal
         cursor += len(literal)
 
+    # Expanded mode controls do not fit the original string slots. Load the
+    # five read-only copies in the gap before the existing RX helpers.
+    artwork = bytearray()
+    for index, (call, original, base) in enumerate(ARTWORK_CALLS):
+        source = text_targets.get(original, original)
+        reference = call - 4 if index == 0 else call + 4
+        immediate = 0x24070000 | base << 21 | (source & 0xFFFF)
+        require(data[elf.offset(reference):elf.offset(reference) + 4] == words(immediate)
+                and (source + 0x8000) >> 16 == 0x68, "EXP artwork prompt reference differs")
+        raw = audit.control_text(data, elf.offset(source))[0]
+        require(raw.startswith(b"\x0b\x0d\x03" if index == 0 else b"\x0b\x0e\x01\x01\0\0\0\x0d\x03"),
+                "EXP artwork prompt prefix differs")
+        target = ARTWORK_BASE + len(artwork)
+        artwork.extend(pause_spacing(raw, reset=False) + b"\0")
+        wrapper = ARTWORK_WRAPPER + index * 12
+        at = wrapper - RX_BASE - RX_FILE
+        hi, lo = struct.unpack("<2I", address_words(7, target))
+        payload[at:at + 12] = words(hi, 0x08000000 | MOVIE_DRAW >> 2, lo)
+        jump(call, MOVIE_DRAW, wrapper)
+    require(len(artwork) <= ARTWORK_CAPACITY and 0x9BEDB0 <= ARTWORK_BASE
+            and ARTWORK_BASE + ARTWORK_CAPACITY <= RX_BASE + RX_FILE
+            and 0x191580 + 0x3E717C <= ARTWORK_FILE < ARTWORK_FILE + ARTWORK_CAPACITY <= 0x579000
+            and (ARTWORK_BASE - ARTWORK_FILE) % 0x200 == 0
+            and ARTWORK_WRAPPER + len(ARTWORK_CALLS) * 12 <= HEAP_START,
+            "EXP artwork text exceeds its verified load gaps")
+    write(0xD4, bytes(32), words(1, ARTWORK_FILE, ARTWORK_BASE, ARTWORK_BASE,
+                                len(artwork), len(artwork), 4, 0x200))
+    write(ARTWORK_FILE, bytes(ARTWORK_CAPACITY), artwork.ljust(ARTWORK_CAPACITY, b"\0"))
     write(RX_FILE, bytes(RX_BYTES), payload)
     require(all(a[1] <= b[0] for a, b in pairwise(sorted(ranges))), "Overlapping EXP runtime patches")
     return bytes(out)

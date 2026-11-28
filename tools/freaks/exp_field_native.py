@@ -11,9 +11,10 @@ from unicorn import mips_const as mips
 
 
 class FieldMachine:
-    def __init__(self, sources):
+    def __init__(self, sources, elf=None, *, expanded=()):
         self.sources = sources
-        self.machine = Native(original_elf())
+        self.expanded = expanded
+        self.machine = Native(original_elf() if elf is None else elf)
         self.uc = self.machine.uc
         self.cursor = 0x1000000
         self.allocations, self.reads = [], []
@@ -60,7 +61,8 @@ class FieldMachine:
         self.uc.reg_write(mips.UC_MIPS_REG_PC, self.register("RA"))
 
     def verify(self, name):
-        profile = field.PROFILES[name]
+        expanded = name in self.expanded
+        profile = field.profile(name, expanded)
         saved = {getattr(mips, "UC_MIPS_REG_" + key): 0x480000 + index * 16
                  for index, key in enumerate(("S0", "S1", "S2", "S3", "S4", "S5", "S6", "S7", "FP"))}
         saved[mips.UC_MIPS_REG_GP] = self.machine.elf.gp
@@ -77,7 +79,7 @@ class FieldMachine:
         count = profile["count"] * profile["stride"]
         require((pointer, count) == self.allocations[0], "Native EXP field record allocation differs")
         expected = bytearray(count)
-        values = field.source_fields(self.sources[name], name)
+        values = field.source_fields(self.sources[name], name, expanded)
         offsets = {key: at for key, at, _ in profile["fields"]}
         for item in values:
             record, key = item.key.split(".")
@@ -94,8 +96,43 @@ class FieldMachine:
             require(bytes(self.uc.mem_read(allocation - 16, 16)) == b"\xa5" * 16
                     and bytes(self.uc.mem_read(allocation + size, 16)) == b"\xa5" * 16,
                     "Native EXP field loader crossed an allocation")
+        if expanded:
+            self.verify_readers(name, pointer, count, profile["stride"], offsets)
         return {"file": name, "records": profile["count"], "fields": len(values),
                 "runtime_record_bytes": count, "input_bytes": len(self.sources[name]),
                 "allocator_requests": [size for _, size in self.allocations],
                 "all_record_bytes_source_and_canaries_match": True,
                 "scope": "Original loader/format search/quoted parser/SJIS conversion; allocation, memset and completed disc I/O modelled, no GPU or game-state execution"}
+
+    def verify_readers(self, name, pointer, count, stride, offsets):
+        if name.endswith("QuestMes.txt"):
+            paths = (
+                ("Subject", 0x22B024, 0x22B040), ("Locate", 0x22B054, 0x22B074),
+                ("Client", 0x22B088, 0x22B0A8), ("MesIPG", 0x22B16C, 0x22B18C),
+                ("MesFLD", 0x22B1C4, 0x22B1E4), ("MesSCD", 0x22B234, 0x22B254),
+                ("UkunFLD", 0x22BB68, 0x22BB98), ("UkunSCD", 0x22BBB0, 0x22BBD8),
+            )
+        else:
+            paths = (("Locate", 0x22D6A4, 0x22D6CC), ("Item", 0x22D6FC, 0x22D71C),
+                     ("Expl", 0x22DF68, 0x22DF84))
+        calls = []
+
+        def queue(uc, address, size, unused):
+            calls.append(self.register("A2"))
+            uc.reg_write(mips.UC_MIPS_REG_PC, self.register("RA"))
+
+        hook = self.uc.hook_add(UC_HOOK_CODE, queue, begin=0x215450, end=0x215450)
+        try:
+            for index in range(count // stride):
+                for key, start, call in paths:
+                    calls.clear()
+                    self.uc.mem_write(0x3E7010 + index, b"\x03")
+                    for reg, value in dict(A2=pointer, V0=index, V1=3 if key == "UkunFLD" else index,
+                                           T0=pointer if key == "Subject" else index, S5=index,
+                                           GP=self.machine.elf.gp, SP=self.machine.STACK).items():
+                        self.uc.reg_write(getattr(mips, "UC_MIPS_REG_" + reg), value)
+                    self.uc.emu_start(start, call + 8, count=300)
+                    require(self.register("PC") == call + 8 and calls == [pointer + stride * index + offsets[key]],
+                            f"Native EXP {name} renderer read the wrong slot: {index + 1}.{key}")
+        finally:
+            self.uc.hook_del(hook)

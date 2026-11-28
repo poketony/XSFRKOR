@@ -29,7 +29,7 @@
 [JPN]
 ■■■■モモの技＝
 [KOR]
-■■■■모모 기술=
+■■■■모모의 기술=
 [END]
 
 [0000F228]
@@ -43,7 +43,7 @@
 [JPN]
 $zoom14;レベル４の脳がまだ覚醒していない！
 [KOR]
-$zoom14;레벨 4의 뇌는 아직 각성 전이다!
+$zoom14;레벨 4의 뇌가 아직 깨어나지 않았다!
 [END]
 
 [0000F25E]
@@ -323,7 +323,7 @@ $zoom13;암드 바그 나우
 [JPN]
 $zoom14;$colc0c0c0;　　突き刺した指先から\n$col7AF9FB;　　　体液を吸収した$colc0c0c0;
 [KOR]
-$zoom14;$colc0c0c0;　　꿰찌른 손끝에서\n$col7AF9FB;　　　체액을 흡수했다$colc0c0c0;
+$zoom14;$colc0c0c0;　　찔러 넣은 손끝에서\n$col7AF9FB;　　 체액을 흡수했다$colc0c0c0;
 [END]
 
 [0000F531]
@@ -365,14 +365,14 @@ $zoom14;$colc0c0c0;　　꿰찌른 손끝에서\n$col7AF9FB;　　　체액을 �
 [JPN]
 $zoom13;ミトロカエシ
 [KOR]
-$zoom13;미토로카에시
+$zoom13;연금술
 [END]
 
 [0000F580]
 [JPN]
 $zoom14;$colc0c0c0;レベル４の超音波が響き渡った！
 [KOR]
-$zoom14;$colc0c0c0;레벨4 초음파가 울려 퍼졌다!
+$zoom14;$colc0c0c0;레벨 4의 초음파가 울려 퍼졌다!
 [END]
 
 [0000F5B2]
@@ -393,7 +393,7 @@ $zoom14;$colc0c0c0;레벨4 초음파가 울려 퍼졌다!
 [JPN]
 $zoom14;$colc0c0c0;　　　システム修復率４０％\n$col7AF9FB;　体内の細胞プログラムが結合した$colc0c0c0;
 [KOR]
-$zoom14;$colc0c0c0;　　　시스템 복구율 40%\n$col7AF9FB;　체내의 세포 프로그램이 결합했다$colc0c0c0;
+$zoom14;$colc0c0c0;　　　 시스템 복구율 40%\n$col7AF9FB;　체내 세포 프로그램이 결합했다$colc0c0c0;
 [END]
 
 [0000F62E]
@@ -407,7 +407,7 @@ $zoom14;$colc0c0c0;　　　시스템 복구율 40%\n$col7AF9FB;　체내의 세
 [JPN]
 $zoom14;$colc0c0c0;　　　システム修復率７０％\n$col7AF9FB;　体内の神経プログラムが結合した$colc0c0c0;
 [KOR]
-$zoom14;$colc0c0c0;　　　시스템 복구율 70%\n$col7AF9FB;　체내의 신경 프로그램이 결합했다$colc0c0c0;
+$zoom14;$colc0c0c0;　　　 시스템 복구율 70%\n$col7AF9FB;　체내 신경 프로그램이 결합했다$colc0c0c0;
 [END]
 
 [0000F6B7]
@@ -435,7 +435,7 @@ $zoom14;$colc0c0c0;　　　시스템 복구율 70%\n$col7AF9FB;　체내의 신
 [JPN]
 $zoom14;$colc0c0c0;　　　システム修復率１００％\n$col7AF9FB;　　　完全なる力を取り戻した$colc0c0c0;
 [KOR]
-$zoom14;$colc0c0c0;　　　시스템 복구율 100%\n$col7AF9FB;　　　완전한 힘을 되찾았다$colc0c0c0;
+$zoom14;$colc0c0c0;　　　시스템 복구율 100%\n$col7AF9FB;　　　 완전한 힘을 되찾았다$colc0c0c0;
 [END]
 
 [0000F75A]
@@ -456,7 +456,7 @@ $zoom14;$colc0c0c0;　　　시스템 복구율 100%\n$col7AF9FB;　　　완전
 [JPN]
 $zoom14;$colc0c0c0;　アンリミテッドプログラム始動\n$col7AF9FB;　すべての能力が限界を越えた！$colc0c0c0;
 [KOR]
-$zoom14;$colc0c0c0;　언리미티드 프로그램 시동\n$col7AF9FB;　모든 능력이 한계를 넘어섰다!$colc0c0c0;
+$zoom14;$colc0c0c0;　　언리미티드 프로그램 가동\n$col7AF9FB;　모든 능력이 한계를 넘어섰다!$colc0c0c0;
 [END]
 
 [0000F7EE]
@@ -645,7 +645,7 @@ $zoom13;ESW 출력 100%
 [JPN]
 $zoom13;共食い
 [KOR]
-$zoom13;동족식
+$zoom13;동족 포식
 [END]
 
 [0000F9C2]
@@ -659,7 +659,7 @@ $zoom13;센트럴 도그마 복구 프로그램
 [JPN]
 $zoom14;$col7AF9FB;　レベル４の脳が覚醒しだした！
 [KOR]
-$zoom14;$col7AF9FB;　레벨4 뇌의 각성이 시작됐다!
+$zoom14;$col7AF9FB;　레벨 4의 뇌가 깨어나기 시작했다!
 [END]
 
 [0000FA1B]

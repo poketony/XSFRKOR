@@ -316,21 +316,21 @@ $zoom13;아머 필드
 [JPN]
 $zoom13;雷の恩寵
 [KOR]
-$zoom13;번개은총
+$zoom13;번개의 은총
 [END]
 
 [0000978B]
 [JPN]
 $zoom14;$col7AF9FB;センテンツァに雷のエーテルが満ちた$colc0c0c0;
 [KOR]
-$zoom14;$col7AF9FB;센텐차에 번개 에테르가 충만해졌다$colc0c0c0;
+$zoom14;$col7AF9FB;센텐차에 번개 에테르가 가득 찼다$colc0c0c0;
 [END]
 
 [000097CC]
 [JPN]
 $zoom13;英雄の盾
 [KOR]
-$zoom13;영웅방패
+$zoom13;영웅의 방패
 [END]
 
 [000097DD]
@@ -421,7 +421,7 @@ $zoom14;$colc0c0c0;리하르트의 상태가 이상하다・・・$colc0c0c0;
 [JPN]
 $zoom14;$col7AF9FB;　リヒャルトが狂乱した！$colc0c0c0;
 [KOR]
-$zoom14;$col7AF9FB;　리하르트가 발광했다!$colc0c0c0;
+$zoom14;$col7AF9FB;　리하르트가 광란에 빠졌다!$colc0c0c0;
 [END]
 
 [0000995B]
@@ -470,14 +470,14 @@ $zoom14;$col7AF9FB;　리하르트가 발광했다!$colc0c0c0;
 [JPN]
 $zoom14;$colc0c0c0;　リヒャルトは狂喜している！$colc0c0c0;
 [KOR]
-$zoom14;$colc0c0c0;　리하르트는 광희에 젖었다!$colc0c0c0;
+$zoom14;$colc0c0c0;　리하르트는 미친 듯이 기뻐하고 있다!$colc0c0c0;
 [END]
 
 [00009A2E]
 [JPN]
 $zoom14;$colc0c0c0;　リヒャルトは狂乱している！$colc0c0c0;
 [KOR]
-$zoom14;$colc0c0c0;　리하르트는 광란 중이다!$colc0c0c0;
+$zoom14;$colc0c0c0;　리하르트는 광란에 빠져 있다!$colc0c0c0;
 [END]
 
 [00009A69]
@@ -519,7 +519,7 @@ $zoom14;$colc0c0c0;　리하르트는 광란 중이다!$colc0c0c0;
 [JPN]
 ★素早さ
 [KOR]
-★민첩성
+★속도
 [END]
 
 [00009A9D]
@@ -575,7 +575,7 @@ $zoom14;$colc0c0c0;　리하르트는 광란 중이다!$colc0c0c0;
 [JPN]
 $zoom14;$col7AF9FB;　　防御属性が戻った$colc0c0c0;
 [KOR]
-$zoom14;$col7AF9FB;　　방어 속성 복귀$colc0c0c0;
+$zoom14;$col7AF9FB;　방어 속성이 돌아왔다$colc0c0c0;
 [END]
 
 [00009B54]
@@ -589,7 +589,7 @@ $zoom14;$col7AF9FB;　　방어 속성 복귀$colc0c0c0;
 [JPN]
 $zoom14;$col7AF9FB;　　防御属性が変化した$colc0c0c0;
 [KOR]
-$zoom14;$col7AF9FB;　　방어 속성이 변했다$colc0c0c0;
+$zoom14;$col7AF9FB;　 방어 속성이 변화했다$colc0c0c0;
 [END]
 
 [00009BB8]
@@ -603,7 +603,7 @@ $zoom14;$col7AF9FB;　　방어 속성이 변했다$colc0c0c0;
 [JPN]
 ★遠隔攻撃
 [KOR]
-★원격공격
+★원거리공격
 [END]
 
 [00009BCE]
@@ -813,14 +813,14 @@ $zoom13;앵퓔시옹
 [JPN]
 $zoom13;五連乱舞
 [KOR]
-$zoom13;5연난무
+$zoom13;오연난무
 [END]
 
 [00009DFD]
 [JPN]
 $zoom13;エガリテランチャー
 [KOR]
-$zoom13;에갈리테 런처
+$zoom13;에갈리테 론처
 [END]
 
 [00009E2B]
@@ -841,7 +841,7 @@ $zoom13;임페일
 [JPN]
 $zoom13;五連乱舞　狂
 [KOR]
-$zoom13;5연난무　광
+$zoom13;광란의 오연난무
 [END]
 
 [00009E78]

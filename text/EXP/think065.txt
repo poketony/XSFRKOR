@@ -29,7 +29,7 @@
 [JPN]
 ■■■■モモの技＝
 [KOR]
-■■■■모모 기술=
+■■■■모모의 기술=
 [END]
 
 [00010BFC]
@@ -64,7 +64,7 @@
 [JPN]
 $zoom14;$colc0c0c0;　　決着への執念\n$col7AF9FB;　ジンで止めを刺せ！$colc0c0c0;
 [KOR]
-$zoom14;$colc0c0c0;　　결판의 집념\n$col7AF9FB;　진으로 끝장내라!$colc0c0c0;
+$zoom14;$colc0c0c0;　결착을 향한 집념\n$col7AF9FB;  진으로 마무리하자!$colc0c0c0;
 [END]
 
 [00010C98]
@@ -162,7 +162,7 @@ $zoom14;$colc0c0c0;　　결판의 집념\n$col7AF9FB;　진으로 끝장내라!
 [JPN]
 $zoom14;$colc0c0c0;マーグリスは$col7AF9FB;　純粋な気　$colc0c0c0;を練り上げた$colc0c0c0;
 [KOR]
-$zoom14;$colc0c0c0;마굴리스는 $col7AF9FB;　순수한 기　$colc0c0c0;를 단련했다$colc0c0c0;
+$zoom14;$colc0c0c0;마굴리스는 $col7AF9FB;순수한 기$colc0c0c0;를 끌어올렸다$colc0c0c0;
 [END]
 
 [00010E01]
@@ -204,7 +204,7 @@ $zoom14;$colc0c0c0;마굴리스는 $col7AF9FB;　순수한 기　$colc0c0c0;를 
 [JPN]
 $zoom14;$col7AF9FB;マーグリスは二重身をかき消した！$colc0c0c0;
 [KOR]
-$zoom14;$col7AF9FB;마굴리스는 이중신을 지웠다!$colc0c0c0;
+$zoom14;$col7AF9FB;마굴리스는 분신을 지워 버렸다!$colc0c0c0;
 [END]
 
 [00010E9F]
@@ -386,14 +386,14 @@ $zoom13;내박인
 [JPN]
 $zoom14;$col7AF9FB;　　　不動の印　第壱を結んだ！$colc0c0c0;\n場の霊気が縛りつけられた感じがする$colc0c0c0;
 [KOR]
-$zoom14;$col7AF9FB;　　　부동의 인, 첫 번째를 맺었다!$colc0c0c0;\n주변의 영기가 속박된 듯하다$colc0c0c0;
+$zoom14;$col7AF9FB;　　 제1 부동의 인을 맺었다!$colc0c0c0;\n　  주변의 영기가 속박된 듯하다$colc0c0c0;
 [END]
 
 [000110FA]
 [JPN]
 $zoom14;$col7AF9FB;　強制Ｈストップまで残り３$colc0c0c0;
 [KOR]
-$zoom14;$col7AF9FB;　강제 H 스톱까지 앞으로 3$colc0c0c0;
+$zoom14;$col7AF9FB; 강제 H 스톱까지 앞으로 3$colc0c0c0;
 [END]
 
 [00011147]
@@ -407,14 +407,14 @@ $zoom13;외오고인
 [JPN]
 $zoom14;$col7AF9FB;　　　不動の印　第弐を結んだ！$colc0c0c0;\n明王の加護により　霊気が無力化した$colc0c0c0;
 [KOR]
-$zoom14;$col7AF9FB;　　　부동의 인　제2를 맺었다!$colc0c0c0;\n명왕의 가호로　영기가 무력화됐다$colc0c0c0;
+$zoom14;$col7AF9FB;　　 제2 부동의 인을 맺었다!$colc0c0c0;\n　명왕의 가호로 영기가 무력화됐다$colc0c0c0;
 [END]
 
 [000111C4]
 [JPN]
 $zoom14;$col7AF9FB;　強制Ｈストップまで残り２$colc0c0c0;
 [KOR]
-$zoom14;$col7AF9FB;　강제 H 스톱까지 앞으로 2$colc0c0c0;
+$zoom14;$col7AF9FB; 강제 H 스톱까지 앞으로 2$colc0c0c0;
 [END]
 
 [00011211]
@@ -428,14 +428,14 @@ $zoom13;제천구칙인
 [JPN]
 $zoom14;$col7AF9FB;　　　不動の印　第参を結んだ！$colc0c0c0;\n　諸天の力で霊気を覆い包囲した！$colc0c0c0;
 [KOR]
-$zoom14;$col7AF9FB;　　　부동의 인　제3을 맺었다!$colc0c0c0;\n　제천의 힘으로 영기를 에워쌌다!$colc0c0c0;
+$zoom14;$col7AF9FB;　　 제3 부동의 인을 맺었다!$colc0c0c0;\n　 제천의 힘이 영기를 둘러쌌다!$colc0c0c0;
 [END]
 
 [0001128E]
 [JPN]
 $zoom14;$col7AF9FB;　　強制Ｈストップまで残り１！\n　　非常に危険な状態になった！$colc0c0c0;
 [KOR]
-$zoom14;$col7AF9FB;　　강제 H 스톱까지 앞으로 1!\n　　매우 위험한 상태가 됐다!$colc0c0c0;
+$zoom14;$col7AF9FB;　 강제 H 스톱까지 앞으로 1!\n　　 매우 위험한 상태가 됐다!$colc0c0c0;
 [END]
 
 [000112EB]
@@ -498,14 +498,14 @@ $zoom14;$col7AF9FB;　　강제 H 스톱까지 앞으로 1!\n　　매우 위험
 [JPN]
 $zoom13;荼枳尼護破斬
 [KOR]
-$zoom13;다키니호파참
+$zoom13;다키니 호파참
 [END]
 
 [000113B4]
 [JPN]
 $zoom13;摩醯首羅斬
 [KOR]
-$zoom13;마혜수라참
+$zoom13;마혜 수라참
 [END]
 
 [000113C7]
@@ -540,7 +540,7 @@ $zoom13;중압
 [JPN]
 $zoom13;影寂二重印　封殺
 [KOR]
-$zoom13;영적이중인　봉살
+$zoom13;영적이중인 봉살
 [END]
 
 [00011426]
@@ -554,7 +554,7 @@ $zoom13;외박인
 [JPN]
 $zoom14;$col7AF9FB;　　　　不動の印　終焉を結んだ！\n不動の法が完成し強制Ｈストップになった！$colc0c0c0;
 [KOR]
-$zoom14;$col7AF9FB;　　　　부동의 인　종언을 맺었다!\n부동법이 완성돼 강제 H 스톱에 걸렸다!$colc0c0c0;
+$zoom14;$col7AF9FB;　　　　 종언의 부동의 인을 맺었다!\n부동의 법이 완성되어 강제 H 스톱에 걸렸다!$colc0c0c0;
 [END]
 
 [0001149E]
@@ -638,7 +638,7 @@ $zoom14;$col7AF9FB;　　　　부동의 인　종언을 맺었다!\n부동법�
 [JPN]
 $zoom14;$colc0c0c0;マーグリスの二重身は消え去った$colc0c0c0;
 [KOR]
-$zoom14;$colc0c0c0;마굴리스의 이중신이 사라졌다$colc0c0c0;
+$zoom14;$colc0c0c0;마굴리스의 분신이 사라졌다$colc0c0c0;
 [END]
 
 [000115A3]
@@ -722,14 +722,14 @@ $zoom13;메디카 2
 [JPN]
 $zoom14;$col7AF9FB;マーグリスの体力が蝕まれた$colc0c0c0;
 [KOR]
-$zoom14;$col7AF9FB;마굴리스의 체력이 잠식됐다$colc0c0c0;
+$zoom14;$col7AF9FB;마굴리스의 체력이 소모됐다$colc0c0c0;
 [END]
 
 [00011677]
 [JPN]
 ★マーグリスの体力が蝕まれた
 [KOR]
-★마굴리스의 체력이 잠식됐다
+★마굴리스의 체력이 소모됐다
 [END]
 
 [00011694]

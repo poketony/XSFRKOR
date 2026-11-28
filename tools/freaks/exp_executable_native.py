@@ -4,6 +4,7 @@ import struct
 
 import audit_exp_strings as audit
 from elf_probe import Elf
+from exp_executable import DISC_PROMPTS, DISC_TARGETS
 from exp_font_native import GLOBAL
 from exp_movie_native import MovieMachine
 from unpack_disc import require
@@ -52,6 +53,51 @@ class ExecutableMachine(MovieMachine):
                 and bytes(self.uc.mem_read(pointer + len(raw) + 1, 16)) == b"\xa5" * 16,
                 "EXP embedded width helper changed its input")
         return width
+
+    def disc_prompts(self):
+        uc = self.uc
+        original = [audit.control_text(self.elf.data, self.elf.offset(a))[0] for a in DISC_PROMPTS]
+        states = (0x682E50, 0x2B7980, 0x2B7918, 0x2B7980, 0x2B7918, 0x2B7918, 0x682E40, 0x2B7918)
+        table = struct.unpack("<8I", uc.mem_read(0x2B79B8, len(states) * 4))
+        require(table == states, "EXP disc-change state table differs")
+        checks = 0
+        for current in (1, 2):
+            for target in (1, 2):
+                for a, raw in zip(DISC_PROMPTS, original, strict=True):
+                    uc.mem_write(a, raw + b"\0")
+                uc.reg_write(mips.UC_MIPS_REG_V0, 0xB0 + current)
+                uc.reg_write(mips.UC_MIPS_REG_V1, 0x2B0000)
+                uc.emu_start(0x1E85A8, 0x1E85AC, count=4)
+                for start in DISC_TARGETS:
+                    self.call(0x1E8468, start, target)
+                for index, (a, raw) in enumerate(zip(DISC_PROMPTS, original, strict=True)):
+                    expected = raw.replace(b"\xa3\xb2", bytes((0xA3, 0xB0 + target)))
+                    if index == 0:
+                        expected = expected[:9] + bytes((0xB0 + current,)) + expected[10:]
+                    require(bytes(uc.mem_read(a, len(raw) + 1)) == expected + b"\0",
+                            "EXP disc-change writer changed bytes outside the digit slots")
+                    checks += 1
+        drawn = []
+
+        def draw(uc, address, size, unused):
+            drawn.append(self.reg("A3"))
+            uc.reg_write(mips.UC_MIPS_REG_PC, self.reg("RA"))
+
+        hook = uc.hook_add(UC_HOOK_CODE, draw, begin=0x195608, end=0x195608)
+        try:
+            for status, selected in enumerate(table, -3):
+                for wrong in (0, 1):
+                    drawn.clear()
+                    for name, value in dict(S1=wrong, S2=0x2B0000, V0=0x2B79B8 + status * 4).items():
+                        uc.reg_write(getattr(mips, "UC_MIPS_REG_" + name), value)
+                    uc.emu_start(0x1E8624, 0x1E8638, count=20)
+                    require(self.reg("PC") == 0x1E8638 and drawn == [selected if wrong else DISC_PROMPTS[0]],
+                            "EXP disc-change draw selected the wrong message")
+        finally:
+            uc.hook_del(hook)
+        for a, raw in zip(DISC_PROMPTS, original, strict=True):
+            uc.mem_write(a, raw + b"\0")
+        return {"digit_cases": checks, "draw_states": len(table) * 2}
 
     def numeric_block(self, *, short, count, name_bytes=b"Aqua S"):
         require(0 <= count <= 99, "EXP item-count probe is decimal 00..99")

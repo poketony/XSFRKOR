@@ -29,7 +29,7 @@
 [JPN]
 ■■■■モモの技＝
 [KOR]
-■■■■모모 기술=
+■■■■모모의 기술=
 [END]
 
 [0000D5E8]
@@ -57,49 +57,49 @@
 [JPN]
 ■支援回数
 [KOR]
-■지원횟수
+■지원 횟수
 [END]
 
 [0000D61C]
 [JPN]
 $zoom13;ＨＰドレイン　冥界の血印
 [KOR]
-$zoom13;HP 드레인　명계의 혈인
+$zoom13;HP 드레인 명계의 혈인
 [END]
 
 [0000D63D]
 [JPN]
 $zoom13;ＥＰドレイン　冥界の霊印
 [KOR]
-$zoom13;EP 드레인　명계의 영인
+$zoom13;EP 드레인 명계의 영인
 [END]
 
 [0000D65E]
 [JPN]
 $zoom13;煉獄の炎
 [KOR]
-$zoom13;연옥불꽃
+$zoom13;연옥의 불꽃
 [END]
 
 [0000D66F]
 [JPN]
 $zoom13;不生の冷
 [KOR]
-$zoom13;불생냉기
+$zoom13;불생의 냉기
 [END]
 
 [0000D680]
 [JPN]
 $zoom13;裁きの雷
 [KOR]
-$zoom13;심판번개
+$zoom13;심판의 번개
 [END]
 
 [0000D691]
 [JPN]
 $zoom13;癒しの雫
 [KOR]
-$zoom13;치유방울
+$zoom13;치유의 물방울
 [END]
 
 [0000D6A2]
@@ -148,7 +148,7 @@ $zoom13;사파참
 [JPN]
 $zoom13;剣の風
 [KOR]
-$zoom13;검바람
+$zoom13;검의 바람
 [END]
 
 [0000D711]

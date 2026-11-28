@@ -8,5 +8,5 @@
 [JPN]
 $zoom14;$colc0c0c0;　　　　第二ウィルスが発動\n$col7AF9FB;　　マネスのステータスが低下した$colc0c0c0;
 [KOR]
-$zoom14;$colc0c0c0;　　　　제2 바이러스 발동\n$col7AF9FB;　　마네스 스테이터스가 저하됐다$colc0c0c0;
+$zoom14;$colc0c0c0;　　　　제2 바이러스 발동\n$col7AF9FB;　마네스의 스테이터스가 저하됐다$colc0c0c0;
 [END]

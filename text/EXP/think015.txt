@@ -29,7 +29,7 @@
 [JPN]
 ■■■■モモの技＝
 [KOR]
-■■■■모모 기술=
+■■■■모모의 기술=
 [END]
 
 [0000ECB4]
@@ -183,21 +183,21 @@
 [JPN]
 ■■ステータス異常Ｈ
 [KOR]
-■■스테이터스 이상H
+■■스테이터스 이상 H
 [END]
 
 [0000EECD]
 [JPN]
 ■■ステータス異常Ｌ
 [KOR]
-■■스테이터스 이상L
+■■스테이터스 이상 L
 [END]
 
 [0000EEE2]
 [JPN]
 ■■異常者なし
 [KOR]
-■■이상자없음
+■■이상자 없음
 [END]
 
 [0000EEF1]
@@ -337,14 +337,14 @@ $zoom13;아머 필드
 [JPN]
 $zoom13;雷の恩寵
 [KOR]
-$zoom13;번개은총
+$zoom13;번개의 은총
 [END]
 
 [0000F081]
 [JPN]
 $zoom14;$col7AF9FB;センテンツァに雷のエーテルが満ちた$colc0c0c0;
 [KOR]
-$zoom14;$col7AF9FB;센텐차에 번개 에테르가 충만해졌다$colc0c0c0;
+$zoom14;$col7AF9FB;센텐차에 번개 에테르가 가득 찼다$colc0c0c0;
 [END]
 
 [0000F0C2]
@@ -533,7 +533,7 @@ $zoom13;앵퓔시옹(L 위크)
 [JPN]
 $zoom13;エガリテランチャー
 [KOR]
-$zoom13;에갈리테 런처
+$zoom13;에갈리테 론처
 [END]
 
 [0000F343]
@@ -547,19 +547,19 @@ $zoom13;어태커
 [JPN]
 $zoom14;$col7AF9FB;自律プログラムが攻撃型へシフトした$colc0c0c0;
 [KOR]
-$zoom14;$col7AF9FB;자율 프로그램이 공격형이 됐다$colc0c0c0;
+$zoom14;$col7AF9FB;자율 프로그램이 공격형으로 전환됐다$colc0c0c0;
 [END]
 
 [0000F397]
 [JPN]
 $zoom13;追加弾倉転送
 [KOR]
-$zoom13;추가탄창전송
+$zoom13;추가 탄창 전송
 [END]
 
 [0000F3AC]
 [JPN]
 $zoom14;$col7AF9FB;エガリテに追加弾倉が転送された$colc0c0c0;
 [KOR]
-$zoom14;$col7AF9FB;에갈리테에 추가탄창이 전송됐다$colc0c0c0;
+$zoom14;$col7AF9FB;에갈리테에 추가 탄창이 전송됐다$colc0c0c0;
 [END]

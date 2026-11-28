@@ -43,14 +43,14 @@
 [JPN]
 $zoom14;$colc0c0c0;カウンターブーストシステム異常発生$colc0c0c0;
 [KOR]
-$zoom14;$colc0c0c0;카운터 부스트 시스템 이상 발생$colc0c0c0;
+$zoom14;$colc0c0c0;　카운터 부스트 시스템 이상 발생$colc0c0c0;
 [END]
 
 [00006C29]
 [JPN]
 $zoom14;$colc0c0c0;　インベルシオンから泡が噴出した！\n$col7AF9FB;ーカウンターブーストシステム故障ー$colc0c0c0;
 [KOR]
-$zoom14;$colc0c0c0;　인베르시온에서 거품이 뿜어져 나왔다!\n$col7AF9FB;ー카운터 부스트 시스템 고장ー$colc0c0c0;
+$zoom14;$colc0c0c0; 인베르시온에서 거품이 뿜어져 나왔다!\n$col7AF9FB;　   ー카운터 부스트 시스템 고장ー$colc0c0c0;
 [END]
 
 [00006C99]
@@ -99,14 +99,14 @@ $zoom14;$colc0c0c0;　인베르시온에서 거품이 뿜어져 나왔다!\n$col
 [JPN]
 $zoom14;$colc0c0c0;敵の戦闘能力を分析中・・・$colc0c0c0;
 [KOR]
-$zoom14;$colc0c0c0;적 전투력을 분석 중・・・$colc0c0c0;
+$zoom14;$colc0c0c0;적의 전투 능력을 분석 중・・・$colc0c0c0;
 [END]
 
 [00006D34]
 [JPN]
 $zoom14;$colc0c0c0;・・・分析終了\n$col7AF9FB;カウンターブースト起動プラグイン\n　　　　　ＥーＣ　セット$colc0c0c0;
 [KOR]
-$zoom14;$colc0c0c0;・・・분석 종료\n$col7AF9FB;카운터 부스트 기동 플러그인\n　　　　　E-C 장착$colc0c0c0;
+$zoom14;$colc0c0c0;・・・분석 완료\n$col7AF9FB;　 카운터 부스트 기동 플러그인\n　　　　　  E-C 설정$colc0c0c0;
 [END]
 
 [00006DA8]
@@ -120,7 +120,7 @@ $zoom14;$colc0c0c0;・・・분석 종료\n$col7AF9FB;카운터 부스트 기동
 [JPN]
 $zoom14;$colc0c0c0;・・・分析終了\n$col7AF9FB;カウンターブースト起動プラグイン\n　　　　　ＢーＣ　セット$colc0c0c0;
 [KOR]
-$zoom14;$colc0c0c0;・・・분석 종료\n$col7AF9FB;카운터 부스트 기동 플러그인\n　　　　　B-C 장착$colc0c0c0;
+$zoom14;$colc0c0c0;・・・분석 완료\n$col7AF9FB;　카운터 부스트 기동 플러그인\n　　　　　 B-C 설정$colc0c0c0;
 [END]
 
 [00006E34]
@@ -134,7 +134,7 @@ $zoom14;$colc0c0c0;・・・분석 종료\n$col7AF9FB;카운터 부스트 기동
 [JPN]
 $zoom14;$colc0c0c0;・・・分析終了\n$col7AF9FB;カウンターブースト起動プラグイン\n　　　　　ＨーＰ　セット$colc0c0c0;
 [KOR]
-$zoom14;$colc0c0c0;・・・분석 종료\n$col7AF9FB;카운터 부스트 기동 플러그인\n　　　　　H-P 장착$colc0c0c0;
+$zoom14;$colc0c0c0;・・・분석 완료\n$col7AF9FB;　카운터 부스트 기동 플러그인\n　　　　　 H-P 설정$colc0c0c0;
 [END]
 
 [00006EB3]

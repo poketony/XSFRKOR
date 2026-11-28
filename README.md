@@ -13,7 +13,7 @@ python -B tools/rebuild_assets.py prepare --iso "C:\path\Xenosaga Freaks (Japan)
 .\Rebuild.bat --no-pause
 ```
 
-마지막 줄 대신 `python -B tools/rebuild_assets.py rebuild`를 실행해도 됩니다. `Rebuild.bat`를 더블클릭해도 리빌드됩니다. 설치 글꼴 대신 별도 TTF/OTF를 사용하려면 Python 명령 끝에 `--font "C:\path\font.ttf"`를 붙입니다. 지정한 글꼴은 세 계열에 모두 적용됩니다.
+마지막 줄 대신 `python -B tools/rebuild_assets.py rebuild`를 실행해도 됩니다. `Rebuild.bat`를 더블클릭해도 리빌드됩니다. 설치 글꼴 대신 별도 TTF/OTF를 사용하려면 Python 명령 끝에 `--font "C:\path\font.ttf"`를 붙입니다. 지정한 글꼴은 일반 프릭스와 제노피탄에만 적용됩니다.
 
 일반 리빌드는 직전 성공 빌드의 해시를 기준으로 **바뀌었거나 산출물이 빠진 묶음만** 다시 만듭니다. 묶음은 공용 폰트·ELF를 쓰는 제노코미/DB/관련 그래픽, 제노피탄, 체험판 텍스트·폰트, 체험판 그래픽, 저장 아이콘입니다. 예를 들어 체험판 자막만 수정하면 체험판 텍스트·폰트만 리빌드합니다. 재사용에는 `build.json`, `rebuilt`의 산출물, 그리고 저장소 루트의 `.build-cache`에 있는 검증 기록이 필요합니다. `.build-cache`는 게임 파일이 아니므로 ROM에 옮기지 않습니다. `--verify`는 재사용 없이 전 범위를 검사합니다.
 
@@ -30,7 +30,7 @@ python -B tools/rebuild_assets.py prepare --iso "C:\path\Xenosaga Freaks (Japan)
 
 기본 한글 글꼴은 **공용 GOTHIC: a고딕16**, **MINI: a고딕14**입니다. 글꼴 이름의 숫자는 출력 픽셀 크기가 아닙니다. 공용은 20×20 칸에 17px, MINI는 16×16 칸에 14px로 그리며 글자별 확대·축소는 하지 않습니다. XS2KOR와 같은 고정 대응표로 한자 2,350칸을 한글로 대체하고, 그 밖의 가나·영숫자·기호와 기준 원본은 보존합니다. **미번역 일본어의 해당 한자도 한글로 보이는 것은 승인한 방식의 결과입니다.** 공용 문자열은 대응 한자의 Shift-JIS 코드, MINI 한글은 EUC-KR 2바이트 값을 사용합니다. KS X 1001의 2,350자 밖의 한글·자모는 거부합니다.
 
-EXP는 기본 리빌드에서 본편 글리프를 담은 저장소 내부 스냅샷을 사용합니다. 영상 자막용 `font0.tex`는 본편 `font0test`의 한글과 영문 대·소문자·숫자 62칸을 쓰고, `font1.tex`는 기존 **Pretendard SemiBold 20px** 한글을 유지합니다. 체험판의 문자 배정·나머지 원문 글리프·폭 테이블은 보존합니다. TTF/OTF를 저장소 `Rebuild.bat`에 드롭하면 종전처럼 세 계열에 한 글꼴을 일괄 지정합니다. 글꼴 파일 자체는 복사하지 않고 설치된 파일을 읽습니다. 쓰기 없는 검사는 저장소 `Rebuild.bat --verify --no-pause`, 외부 `Rebuild.bat --check --no-pause`입니다.
+EXP는 저장소에 포함된 **본편 한글판 `font0.tex`·`font1.tex` 두 개를 바이트 그대로** 사용합니다. 대사·메뉴·전투·자막·내장 문구도 같은 본편 문자표로 다시 인코딩합니다. **기존 EXP 번역 파일에 새 폰트만 덮어쓰지 말고 EXP 산출물 전부를 같은 빌드에서 적용하세요.** EXP는 TTF/OTF 옵션에 영향을 받지 않습니다. 쓰기 없는 검사는 저장소 `Rebuild.bat --verify --no-pause`, 외부 `Rebuild.bat --check --no-pause`입니다.
 
 ## 자료 위치
 
@@ -70,13 +70,15 @@ MINI의 **`text/MINI_SYSTEM.txt`와 `text/MINI_DICTIONARY.txt`**는 화면 문�
 
 **체험판 EXP는 `text/EXP`의 `sc*.txt`·`think*.txt`·`MainMenu.txt`·`Tutorial.txt`에서 KOR를 번역하고 같은 루트 `Rebuild.bat`를 실행합니다.** SB 132개와 메뉴 2개이며 빈 KOR는 원문을 유지합니다. `{SLOT}`은 그대로 두면 게임이 슬롯 숫자를 채웁니다. 숫자의 바이트 위치는 번역에 맞춰 자동 조정됩니다. 대응 맵 BIN과 폰트 두 개도 필요한 경우 함께 산출합니다.
 
-**`text/EXP/Citizen.txt`·`QuestMes.txt`·`Treasure.txt`는 원래 배치에서 따옴표 안만 번역하고 UTF-8로 저장합니다.** `No.`·항목명·따옴표·중괄호는 유지하고 게임 줄바꿈은 `\n`을 씁니다. 바뀐 문장의 반각 공백은 전각 공백으로 자동 변환하며, 게임의 실제 항목별 바이트 한도를 넘으면 중단합니다. **편집용 UTF-8 TXT를 게임에 직접 넣지 말고 `rebuilt/EXP/FILES/iwase`의 결과를 사용하세요.**
+**`text/EXP/Citizen.txt`·`QuestMes.txt`·`Treasure.txt`는 원래 배치에서 따옴표 안만 번역하고 UTF-8로 저장합니다.** `No.`·항목명·따옴표·중괄호는 유지하고 게임 줄바꿈은 `\n`을 씁니다. 바뀐 문장의 반각 공백은 전각 공백으로 자동 변환하며, 게임의 실제 항목별 바이트 한도를 넘으면 중단합니다. 퀘스트 제목은 32바이트, 퀘스트 장소와 보물 이름·장소는 각각 24바이트까지 늘릴 수 있습니다. **확장된 `QuestMes.txt`·`Treasure.txt`는 반드시 같은 빌드의 `EXP.ELF`와 함께 적용하세요.** 편집용 UTF-8 TXT 대신 `rebuilt/EXP/FILES/iwase`의 결과를 사용하세요.
 
 전투 데이터는 **`text/EXP/batdat.txt`의 KOR**에서 이름·설명·메시지 1,149개를 번역합니다. 수치·ID·레코드와 섹션 배치는 유지하며 문자열 풀만 다시 배치합니다. 이 네 TXT도 같은 BAT와 EXP 공통 한글 폰트를 사용합니다. [주민 TXT와 batdat 구조·제한](codex-lab/freaks/README.md#주민퀘스트보물과-batdat)을 참고하세요.
 
 영상 자막은 **`text/EXP/s010310.txt`·`s010610.txt`의 KOR**에서 번역하고 같은 BAT를 실행합니다. 대사 103개이며 시간·표시 지우기·초기화는 원본을 유지합니다. 게임 줄바꿈은 `\n`을 쓰며 최대 두 줄입니다. 자막 변경 시 종료 처리를 맞춘 영상 TXT 세 개와 메모리 요청을 보정한 `EXP.ELF`가 함께 나옵니다. **동반 TXT·ELF·산출된 폰트 두 개를 같은 빌드의 결과로 적용하세요.** [영상 자막 사용법과 제한](codex-lab/freaks/EXP-MOVIE.md)에 16KiB 한도와 루비 제한을 적었습니다.
 
-실행 파일·부팅 OVL의 확인된 문구 55개는 **`text/EXP/Executable.txt`의 KOR를 번역하고 같은 BAT를 실행합니다.** `{19:00}` 같은 제어 토큰은 그대로 두고, 개수는 `(을)를 {COUNT}개`, 캠페인 번호는 `{CAMPAIGN}`처럼 표시자를 넣습니다. 숫자를 쓰는 바이트 위치는 번역에 맞춰 바뀝니다. **일반 문구 46개는 길이가 넘으면 승인된 문자열 공간 안에서 자동 재배치합니다.** 미번역 이웃의 내용과 ELF/OVL 크기는 보존합니다. 숫자 세 문구는 전용 처리를 유지하며, 상점 합성·세그먼트 서식 여섯 문구는 아직 원래 슬롯 한도를 지킵니다. 공간이 없으면 중단합니다. [재배치 규칙과 남은 제한](codex-lab/freaks/EXP-EXECUTABLE.md#일반-문구-재배치)을 참고하세요.
+**체험판 종료 영상 자체를 교체하려면 `video/EXP/t010700_KOR.mp4`를 넣고 `Rebuild.bat`를 실행합니다.** 같은 폴더에 `t010700_KOR.srt`가 있으면 자막도 입힙니다. MP4와 SRT가 모두 없으면 원본을 사용하고 영상 변환 도구도 필요 없습니다. [원본 추출·자막 서식·ROM 반영 방법](video/EXP/README.md)에서 세부 규격을 확인할 수 있습니다.
+
+실행 파일·부팅 OVL의 확인된 문구 58개는 **`text/EXP/Executable.txt`의 KOR를 번역하고 같은 BAT를 실행합니다.** `{19:00}` 같은 제어 토큰은 그대로 두고, 개수는 `(을)를 {COUNT}개`, 캠페인 번호는 `{CAMPAIGN}`처럼 표시자를 넣습니다. 숫자를 쓰는 바이트 위치는 번역에 맞춰 바뀝니다. **일반 문구 46개는 길이가 넘으면 승인된 문자열 공간 안에서 자동 재배치합니다.** 디스크 안내 세 문구는 전각 숫자와 기존 번호 갱신 방식을 유지하도록 원래 슬롯 안에서 편집합니다. 미번역 이웃의 내용과 ELF/OVL 크기는 보존합니다. 상점 합성·세그먼트 서식 여섯 문구도 원래 슬롯 한도를 지킵니다. 공간이 없으면 중단합니다. [재배치 규칙과 남은 제한](codex-lab/freaks/EXP-EXECUTABLE.md#일반-문구-재배치)을 참고하세요.
 
 EXP 실행 파일에는 본편에서 대응을 확인한 CF 아이콘 경계 복원, 전투 설명의 반각 공백·문장부호, 메뉴·설정·저장 화면의 반각 공백, 영상 일시 정지·건너뛰기 안내의 폭 보정이 함께 적용됩니다. 체험판 일반 PAUSE의 SELECT/START 안내도 반각 공백만 5px로 줄이고, 반각 영문은 루비 크기가 아닌 본문 크기로 표시합니다. 체험판의 원래 호출 주소와 줄 배치 기준을 쓰며, 본편의 저장 이름이나 고정 좌표는 복사하지 않습니다. [런타임 패치](tools/freaks/exp_runtime.py)와 [검증 코드](tools/freaks/exp_runtime_native.py)는 XS2KOR 작업 폴더를 참조하지 않습니다.
 

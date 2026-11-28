@@ -7,7 +7,8 @@ import struct
 from build_paths import DATA, REPO
 from unpack_disc import require
 from verify_codecs import Native
-from unicorn.mips_const import (UC_MIPS_REG_A0, UC_MIPS_REG_A1, UC_MIPS_REG_GP,
+from unicorn import UC_HOOK_CODE
+from unicorn.mips_const import (UC_MIPS_REG_A0, UC_MIPS_REG_A1, UC_MIPS_REG_A2, UC_MIPS_REG_A3, UC_MIPS_REG_GP,
                                UC_MIPS_REG_SP, UC_MIPS_REG_RA, UC_MIPS_REG_PC,
                                UC_MIPS_REG_V0, UC_MIPS_REG_S0, UC_MIPS_REG_S1,
                                UC_MIPS_REG_S2, UC_MIPS_REG_S3, UC_MIPS_REG_S7)
@@ -62,6 +63,49 @@ class SbMachine:
         self.uc.mem_write(self.machine.SOURCE, data)
         self.uc.mem_write(STATE, bytes(64))
         self.uc.mem_write(STATE + 0x14, struct.pack("<I", self.machine.SOURCE))
+
+    def verify_numbered_load(self, index, data, capacity):
+        require(0 <= index <= 999 and len(data) <= capacity, "Invalid numbered EXP think load")
+        source = self.machine.SOURCE
+        self.uc.mem_write(source - 16, b"\xa5" * (capacity + 32))
+        expected = f"yamamoto\\think\\think{index:03d}.sb".encode("ascii") + b"\0"
+        observed = []
+
+        def stub(uc, address, size, unused):
+            a0, a1, a2, a3 = (uc.reg_read(r) & 0xffffffff for r in
+                              (UC_MIPS_REG_A0, UC_MIPS_REG_A1, UC_MIPS_REG_A2, UC_MIPS_REG_A3))
+            if address == 0x2a4dd0:
+                require(bytes(uc.mem_read(a1, 10)) == b"%s%03d.sb\0"
+                        and bytes(uc.mem_read(a2, 21)) == b"yamamoto\\think\\think\0"
+                        and a3 == index, "EXP numbered think filename construction differs")
+                uc.mem_write(a0, expected)
+                result = len(expected) - 1
+            elif address == 0xa83d78:
+                require(a0 == capacity, "EXP numbered think allocation differs")
+                observed.append("allocate")
+                result = source
+            else:
+                require(a1 == source and a2 == a3 == 0 and bytes(uc.mem_read(a0, len(expected))) == expected,
+                        "EXP numbered think file read differs")
+                uc.mem_write(a1, data)
+                observed.append("read")
+                result = 0
+            uc.reg_write(UC_MIPS_REG_V0, result)
+            uc.reg_write(UC_MIPS_REG_PC, uc.reg_read(UC_MIPS_REG_RA))
+
+        hooks = [self.uc.hook_add(UC_HOOK_CODE, stub, begin=a, end=a) for a in (0x2a4dd0, 0xa83d78, 0x19c278)]
+        try:
+            self.invoke(0xa81a70, index)
+        finally:
+            for hook in hooks:
+                self.uc.hook_del(hook)
+        require(observed == ["allocate", "read"]
+                and bytes(self.uc.mem_read(source, len(data))) == data
+                and bytes(self.uc.mem_read(source - 16, 16)) == b"\xa5" * 16
+                and bytes(self.uc.mem_read(source + len(data), capacity + 16 - len(data)))
+                == b"\xa5" * (capacity + 16 - len(data))
+                and tuple(struct.unpack("<II", self.uc.mem_read(0xabfa5c, 8))) == (source, capacity),
+                "EXP numbered think loader changed its buffer or descriptor")
 
     def invoke(self, entry, a0, a1=0):
         for register, value in ((UC_MIPS_REG_GP, self.machine.elf.gp), (UC_MIPS_REG_SP, self.machine.STACK),

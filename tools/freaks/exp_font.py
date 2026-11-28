@@ -31,6 +31,35 @@ MOVIE_FONT = DATA / "exp/exp-xs2-font0.zlib"
 MOVIE_FONT_HASH = "bff1b9145aefc5aa2f5e09e98cbc57288ae53305d72f8db59d6528d3fd557c67"
 # Both ASCII and fullwidth Latin/digits select these same sheet-1 cells.
 MOVIE_LATIN = range(704, 766)
+FIXED_FONTS = DATA / "exp/fixed-font"
+FIXED_HASHES = ("97ff10c24c7d6c2cbc4c879a1298d8d8abf63610ae30457030e26f8178e56a33",
+                "6aaf719a9cd972f5a4c0c66999cc31fb2abebe01b72d0623c5b221046bc48c62")
+
+
+def fixed_font(characters):
+    unsupported = set(characters) - dict(xs2_hangul.rows()).keys()
+    require(not unsupported, "EXP retail font does not contain: " + ", ".join(sorted(unsupported)))
+    mapping = xs2_hangul.mapping(characters, "euc_jis_2004")
+    fonts = tuple((FIXED_FONTS / f"font{i}.tex").read_bytes() for i in range(2))
+    require(tuple(exp_sb.checksum(data) for data in fonts) == FIXED_HASHES, "EXP retail font snapshots differ")
+    for data in fonts:
+        Font(data)
+    return mapping, fonts, {
+        "characters": len(mapping), "font_source": "Fixed XS2 retail TEX files",
+        "mapping": {char: code.hex().upper() for char, code in mapping.items()},
+        "font_sha256": list(FIXED_HASHES), "new_font_sizes": [len(data) for data in fonts],
+    }
+
+
+def require_fixed_safe(raw, location):
+    # The original EUC-JP kanji in these rows are now Hangul in both retail fonts.
+    at = 0
+    while at < len(raw):
+        lead = raw[at]
+        if 0xb0 <= lead <= 0xc8 and at + 1 < len(raw) and 0xa1 <= raw[at + 1] <= 0xfe:
+            code = raw[at:at + 2]
+            raise ValueError(f"EXP retail font conflicts with original glyph {code.hex().upper()} at {location}")
+        at += 3 if lead == 0x8f else 2 if lead == 0x8e or 0xa1 <= lead <= 0xfe else 1
 
 
 def kanji_index(code):

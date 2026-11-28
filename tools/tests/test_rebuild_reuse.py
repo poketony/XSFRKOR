@@ -124,6 +124,21 @@ class RebuildReuseTests(unittest.TestCase):
             self.assertEqual(initial["exp_graphics"], override["exp_graphics"])
             self.put("graphics/art.psd", b"not a build input")
             self.assertEqual(initial, fingerprint())
+            ending = pipeline.exp_ending_video
+            mp4 = self.put(ending.INPUT, b"edited video")
+            with patch.object(ending, "tool_stamp", return_value={"ffmpeg": ("test", 1, 1)}):
+                after = fingerprint()
+                self.assertEqual({unit for unit in initial if initial[unit] != after[unit]}, {ending.UNIT})
+                subs = pipeline.exp_ending_subtitles
+                srt = self.put(subs.INPUT, b"subtitle")
+                with_srt = fingerprint()
+                self.assertEqual({unit for unit in after if after[unit] != with_srt[unit]}, {ending.UNIT})
+                self.put(subs.FONT_DIR + "/a_yeseo.ttf", b"subtitle font")
+                with_font = fingerprint()
+                self.assertEqual({unit for unit in with_srt if with_srt[unit] != with_font[unit]}, {ending.UNIT})
+                srt.unlink()
+                self.assertEqual(fingerprint(), after)
+            mp4.unlink()
             for name, expected in (
                 ("text/EXP/test.txt", {"exp"}), ("graphics/EXP/art_KOR.png", {"exp_graphics"}),
                 ("graphics/MINI_054_KOR.png", {"mini"}), ("text/MINI_SYSTEM.txt", {"mini"}),

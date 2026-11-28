@@ -4,6 +4,9 @@ __pycache__/
 /rebuilt/
 /.build-cache/
 /build.json
+/video/EXP/*.mp4
+/video/EXP/*.sfd
+/video/EXP/fonts/
 /codex-lab/freaks/cleanup-stage/
 /codex-lab/freaks/ghidra/project/
 /codex-lab/freaks/ghidra/runtime/cache/

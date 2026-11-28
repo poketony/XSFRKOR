@@ -29,14 +29,14 @@
 [JPN]
 ■■■■モモの技＝
 [KOR]
-■■■■모모 기술=
+■■■■모모의 기술=
 [END]
 
 [00010640]
 [JPN]
 ■■■■Ｊｒの技＝
 [KOR]
-■■■■Jr. 기술＝
+■■■■Jr.의 기술=
 [END]
 
 [00010653]
@@ -57,21 +57,21 @@ $zoom13;봉인의 옥좌(항체)
 [JPN]
 $zoom14;$colc0c0c0;　　　オルグイアの威圧により\n$col0fd0e0;　　　　ムーブができない！\n　ブーストカウントを吸収された！$colc0c0c0;
 [KOR]
-$zoom14;$colc0c0c0;　　　오르기아의 위압으로\n$col0fd0e0;　　　　이동할 수 없다!\n　부스트 카운트를 흡수당했다!$colc0c0c0;
+$zoom14;$colc0c0c0;　　 오르구이아의 위압 때문에\n$col0fd0e0;　　　　 이동할 수 없다!\n　 부스트 카운트를 흡수당했다!$colc0c0c0;
 [END]
 
 [0001070F]
 [JPN]
 $zoom14;$col0fd0e0;　オルグイアの瞳が$cola05050;蒼く$col0fd0e0;輝いた$colc0c0c0;
 [KOR]
-$zoom14;$col0fd0e0;　오르기아 눈,$cola05050; 푸르게$col0fd0e0; 빛났다$colc0c0c0;
+$zoom14;$col0fd0e0;　오르구이아의 눈동자가 $cola05050;푸르게 $col0fd0e0;빛났다$colc0c0c0;
 [END]
 
 [000107A0]
 [JPN]
 $zoom14;$col7AF9FB;　　毒の効果がアップした$colc0c0c0;
 [KOR]
-$zoom14;$col7AF9FB;　　독의 효과가 강해졌다$colc0c0c0;
+$zoom14;$col7AF9FB;　　 독의 효과가 강해졌다$colc0c0c0;
 [END]
 
 [000107FB]
@@ -162,28 +162,28 @@ $zoom14;$col7AF9FB;　　독의 효과가 강해졌다$colc0c0c0;
 [JPN]
 $zoom14;$colc0c0c0;　オルグイアの瞳が$cola05050;蒼く$colc0c0c0;発光した
 [KOR]
-$zoom14;$colc0c0c0;　오르기아 눈이$cola05050; 푸르게$colc0c0c0; 빛났다
+$zoom14;$colc0c0c0;　오르구이아의 눈동자가 $cola05050;푸른빛$colc0c0c0;을 냈다
 [END]
 
 [000108ED]
 [JPN]
 $zoom14;$colc0c0c0;　オルグイアの瞳が$col00c050;翠に$colc0c0c0;発光した
 [KOR]
-$zoom14;$colc0c0c0;　오르기아 눈이$col00c050; 녹빛$colc0c0c0;을 냈다
+$zoom14;$colc0c0c0;　오르구이아의 눈동자가 $col00c050;초록빛$colc0c0c0;을 냈다
 [END]
 
 [00010948]
 [JPN]
 $zoom13;ベイリンカイン（Ｌポイズン）
 [KOR]
-$zoom13;베일린카인(L 포이즌)
+$zoom13;베일린 카인(L 포이즌)
 [END]
 
 [00010980]
 [JPN]
 $zoom13;ベイリンカイングロブス（Ｌポイズン）
 [KOR]
-$zoom13;베일린카인 글로부스(L 포이즌)
+$zoom13;베일린 카인 글로부스(L 포이즌)
 [END]
 
 [000109C0]
@@ -197,7 +197,7 @@ $zoom13;글로부스
 [JPN]
 $zoom13;マネス覚醒
 [KOR]
-$zoom13;마네스각성
+$zoom13;마네스 각성
 [END]
 
 [00010A18]
@@ -239,28 +239,28 @@ $zoom13;메디카
 [JPN]
 $zoom13;暗殺の前夜（抗体＋毒効果ＵＰ）
 [KOR]
-$zoom13;암살 전야(항체＋독 효과 UP)
+$zoom13;암살의 전야(항체+독 효과 업)
 [END]
 
 [00010AAD]
 [JPN]
 $zoom14;$colc0c0c0;　　　　第二ウィルスが発動\n$col7AF9FB;　　マネスのステータスが低下した$colc0c0c0;
 [KOR]
-$zoom14;$colc0c0c0;　　　　제2 바이러스 발동\n$col7AF9FB;　　마네스 스테이터스가 저하됐다$colc0c0c0;
+$zoom14;$colc0c0c0;　　　　제2 바이러스 발동\n$col7AF9FB;　마네스의 스테이터스가 저하됐다$colc0c0c0;
 [END]
 
 [00010B13]
 [JPN]
 $zoom13;マネス抑制第二ウィルス
 [KOR]
-$zoom13;마네스억제 제2바이러스
+$zoom13;마네스 억제 제2 바이러스
 [END]
 
 [00010B44]
 [JPN]
 $zoom14;$colc0c0c0;　オルグイアの口元が緩んだ
 [KOR]
-$zoom14;$colc0c0c0;　오르기아가 살짝 웃었다
+$zoom14;$colc0c0c0;　오르구이아의 입가에 미소가 번졌다
 [END]
 
 [00010B9A]
@@ -309,7 +309,7 @@ HP낮은tgt는?
 [JPN]
 $zoom13;死の接吻
 [KOR]
-$zoom13;데스키스
+$zoom13;죽음의 입맞춤
 [END]
 
 [00010C14]
@@ -568,33 +568,33 @@ $zoom13;마네스 억제 프로그램
 [JPN]
 $zoom13;アイスブラスト
 [KOR]
-$zoom13;아이스블래스트
+$zoom13;아이스 블래스트
 [END]
 
 [00010F65]
 [JPN]
 $zoom13;血の契約
 [KOR]
-$zoom13;피의계약
+$zoom13;피의 계약
 [END]
 
 [00010F76]
 [JPN]
 $zoom14;$colc0c0c0;　　自分のＨＰを犠牲にして\n$col7AF9FB;　　物理攻撃力を上昇させた$colc0c0c0;
 [KOR]
-$zoom14;$colc0c0c0;　　자신의 HP를 희생하여\n$col7AF9FB;　　물리 공격력을 높였다$colc0c0c0;
+$zoom14;$colc0c0c0;　　자신의 HP를 희생하여\n$col7AF9FB;　　 물리 공격력을 높였다$colc0c0c0;
 [END]
 
 [00010FD6]
 [JPN]
 $zoom13;肉の契約
 [KOR]
-$zoom13;살의계약
+$zoom13;살의 계약
 [END]
 
 [00010FE7]
 [JPN]
 $zoom14;$colc0c0c0;　　自分のＨＰを犠牲にして\n$col7AF9FB;　ブーストカウントを上昇させた$colc0c0c0;
 [KOR]
-$zoom14;$colc0c0c0;　　자신의 HP를 희생하여\n$col7AF9FB;　부스트 카운트를 높였다$colc0c0c0;
+$zoom14;$colc0c0c0;　　자신의 HP를 희생하여\n$col7AF9FB;　　부스트 카운트를 높였다$colc0c0c0;
 [END]

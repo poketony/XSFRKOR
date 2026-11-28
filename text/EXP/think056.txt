@@ -64,7 +64,7 @@ $zoom14;$col7AF9FB;방어 실드의 내구력이 50% 줄었다$colc0c0c0;
 [JPN]
 $zoom14;$col7AF9FB;　　防御シールドが破られた！$colc0c0c0;
 [KOR]
-$zoom14;$col7AF9FB;　　방어 실드가 깨졌다!$colc0c0c0;
+$zoom14;$col7AF9FB;　　　방어 실드가 깨졌다!$colc0c0c0;
 [END]
 
 [000089BF]
@@ -99,7 +99,7 @@ $zoom14;$col7AF9FB;보이지 않는 방어 실드가 펼쳐졌다$colc0c0c0;
 [JPN]
 $zoom14;$col7AF9FB;　　損傷箇所確認$colc0c0c0;
 [KOR]
-$zoom14;$col7AF9FB;　　손상부위확인$colc0c0c0;
+$zoom14;$col7AF9FB;　 손상 부위 확인$colc0c0c0;
 [END]
 
 [00008AA6]
@@ -120,7 +120,7 @@ $zoom14;$colc0c0c0;　에테르 기관실 손상\n$col7AF9FB;　에테르 사용
 [JPN]
 $zoom14;$colc0c0c0;　　　　転送室損傷\n$col7AF9FB;　オーティックの転送不可$colc0c0c0;
 [KOR]
-$zoom14;$colc0c0c0;　　　　전송실 손상\n$col7AF9FB;　오테크 전송 불가$colc0c0c0;
+$zoom14;$colc0c0c0;　　　  전송실 손상\n$col7AF9FB;　　 오테크 전송 불가$colc0c0c0;
 [END]
 
 [00008B6F]
@@ -134,7 +134,7 @@ $zoom14;$colc0c0c0;　　　　전송실 손상\n$col7AF9FB;　오테크 전송 
 [JPN]
 $zoom14;$colc0c0c0;　　　　　艦底損傷\n$col7AF9FB;　大量の海水が浸水している$colc0c0c0;
 [KOR]
-$zoom14;$colc0c0c0;　　　　　함저 손상\n$col7AF9FB;　해수가 대량 유입 중이다$colc0c0c0;
+$zoom14;$colc0c0c0;　　　　　  함저 손상\n$col7AF9FB;　바닷물이 대량으로 들어오고 있다$colc0c0c0;
 [END]
 
 [00008BE6]
@@ -211,14 +211,14 @@ $zoom14;$colc0c0c0;　　　　　함저 손상\n$col7AF9FB;　해수가 대량 
 [JPN]
 $zoom14;$col7AF9FB;　オーテック転送$colc0c0c0;
 [KOR]
-$zoom14;$col7AF9FB;　오테크 전송$colc0c0c0;
+$zoom14;$col7AF9FB;　　오테크 전송$colc0c0c0;
 [END]
 
 [00008CD0]
 [JPN]
 $zoom14;$colc0c0c0;ヴァンダーカム艦長は歯軋りしている
 [KOR]
-$zoom14;$colc0c0c0;반더컴 함장은 이를 갈고 있다
+$zoom14;$colc0c0c0;반다캄 함장은 이를 갈고 있다
 [END]
 
 [00008D06]
@@ -232,28 +232,28 @@ $zoom14;$colc0c0c0;반더컴 함장은 이를 갈고 있다
 [JPN]
 $zoom14;$col7AF9FB;　　　エーテル機関室修復完了\n　ナグルファルのＥＰが全回復した$colc0c0c0;
 [KOR]
-$zoom14;$col7AF9FB;　　　에테르 기관실 복구 완료\n　나글파르의 EP가 모두 회복됐다$colc0c0c0;
+$zoom14;$col7AF9FB;　　 에테르 기관실 복구 완료\n 나글파르의 EP가 모두 회복됐다$colc0c0c0;
 [END]
 
 [00008D90]
 [JPN]
 $zoom14;$col7AF9FB;　　主砲発射準備$colc0c0c0;
 [KOR]
-$zoom14;$col7AF9FB;　　주포발사준비$colc0c0c0;
+$zoom14;$col7AF9FB;　 주포 발사 준비$colc0c0c0;
 [END]
 
 [00008DCD]
 [JPN]
 $zoom14;$col7AF9FB;　　次弾発射準備$colc0c0c0;
 [KOR]
-$zoom14;$col7AF9FB;　　차탄발사준비$colc0c0c0;
+$zoom14;$col7AF9FB;　다음 탄 발사 준비$colc0c0c0;
 [END]
 
 [00008E0C]
 [JPN]
 $zoom14;$col7AF9FB;　エネルギー充填率５０％$colc0c0c0;
 [KOR]
-$zoom14;$col7AF9FB;　에너지 충전율 50%$colc0c0c0;
+$zoom14;$col7AF9FB;　  에너지 충전율 50%$colc0c0c0;
 [END]
 
 [00008E53]
@@ -267,21 +267,21 @@ $zoom14;$col7AF9FB;에테르 제너레이터가 한계점에 달했다$colc0c0c0
 [JPN]
 $zoom14;$col7AF9FB;　エネルギー充填率１００％$colc0c0c0;
 [KOR]
-$zoom14;$col7AF9FB;　에너지 충전율 100%$colc0c0c0;
+$zoom14;$col7AF9FB;　 에너지 충전율 100%$colc0c0c0;
 [END]
 
 [00008EFF]
 [JPN]
 $zoom14;$col7AF9FB;　　　　転送室修復完了\n　オーテックの転送が可能になった$colc0c0c0;
 [KOR]
-$zoom14;$col7AF9FB;　　　　전송실 복구 완료\n　오테크를 전송할 수 있게 됐다$colc0c0c0;
+$zoom14;$col7AF9FB;　　　　 전송실 복구 완료\n　 오테크를 전송할 수 있게 됐다$colc0c0c0;
 [END]
 
 [00008F66]
 [JPN]
 $zoom14;$col7AF9FB;　　艦底修復完了$colc0c0c0;
 [KOR]
-$zoom14;$col7AF9FB;　　함저복구완료$colc0c0c0;
+$zoom14;$col7AF9FB;　　함저 복구 완료$colc0c0c0;
 [END]
 
 [00008F95]
@@ -309,14 +309,14 @@ $zoom14;$col7AF9FB;방어 실드가 해제됐다!$colc0c0c0;
 [JPN]
 $zoom14;$col7AF9FB;　　補助燃料始動$colc0c0c0;
 [KOR]
-$zoom14;$col7AF9FB;　　보조연료시동$colc0c0c0;
+$zoom14;$col7AF9FB;　　보조 연료 가동$colc0c0c0;
 [END]
 
 [0000902A]
 [JPN]
 $zoom14;$col7AF9FB;ナグルファル乗組員が脱走しはじめた！\n　　主砲エネルギー充填率５０％\n$colc0c0c0;
 [KOR]
-$zoom14;$col7AF9FB;나글파르의 승무원들이 탈주하기 시작했다!\n　　주포 에너지 충전율 50%\n$colc0c0c0;
+$zoom14;$col7AF9FB;나글파르의 승무원들이 탈주하기 시작했다!\n　　　　주포 에너지 충전율 50%\n$colc0c0c0;
 [END]
 
 [0000909D]
@@ -400,26 +400,26 @@ $zoom14;$col7AF9FB;나글파르의 승무원들이 탈주하기 시작했다!\n�
 [JPN]
 $zoom13;第一主砲発射
 [KOR]
-$zoom13;제1주포 발사
+$zoom13;제1 주포 발사
 [END]
 
 [00009158]
 [JPN]
 $zoom13;第二主砲発射
 [KOR]
-$zoom13;제2주포 발사
+$zoom13;제2 주포 발사
 [END]
 
 [0000916D]
 [JPN]
 $zoom13;第三主砲発射
 [KOR]
-$zoom13;제3주포 발사
+$zoom13;제3 주포 발사
 [END]
 
 [00009182]
 [JPN]
 $zoom13;全主砲一斉掃射
 [KOR]
-$zoom13;전주포일제소사
+$zoom13;모든 주포 일제 발사
 [END]

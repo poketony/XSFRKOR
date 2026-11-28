@@ -1,6 +1,7 @@
 """Build supported Freaks assets with paired resources and engine-specific fonts."""
 
 import argparse
+from contextlib import ExitStack
 from importlib.metadata import version
 import json
 from pathlib import Path
@@ -10,6 +11,8 @@ from time import monotonic
 import adv_text_tool as adv
 import database_text as db
 import exp_batdat
+import exp_ending_subtitles
+import exp_ending_video
 import exp_field
 import exp_movie
 import exp_executable
@@ -51,6 +54,7 @@ UNIT_REPORTS = {
     "mini": ("mini",),
     "exp": ("exp",),
     "exp_graphics": ("exp_graphics",),
+    exp_ending_video.UNIT: (exp_ending_video.UNIT,),
     "save_icon": ("save_icon",),
 }
 
@@ -234,7 +238,9 @@ def plan_save_icon(edit):
 
 
 def output_rows(outputs):
-    return [{"path": name, "size": len(data), "sha256": digest(data)} for name, data in sorted(outputs.items())]
+    return [{"path": name, "size": data.stat().st_size, "sha256": file_hash(data)}
+            if isinstance(data, Path) else {"path": name, "size": len(data), "sha256": digest(data)}
+            for name, data in sorted(outputs.items())]
 
 
 def plan(adv_editors, database_editor, graphics_edits, font_path=None, *, system_editors=None, label_editors=None,
@@ -277,9 +283,21 @@ def input_fingerprints(workspace, font_path):
         files.extend(path for path in directory.glob("*") if path.name.casefold().endswith("_kor.png"))
     files.extend((tools / "freaks").rglob("*.py"))
     files.extend(path for path in (tools / "build_data").rglob("*") if path.is_file() and path.suffix != ".md")
+    ending_input = workspace / exp_ending_video.INPUT
+    if ending_input.is_file():
+        files.append(ending_input)
+    ending_subtitle = workspace / exp_ending_subtitles.INPUT
+    if ending_subtitle.is_file():
+        files.append(ending_subtitle)
+        font_dir = workspace / exp_ending_subtitles.FONT_DIR
+        files.extend(path for file in exp_ending_subtitles.FONT_FILES.values()
+                     if (path := font_dir / file).is_file())
     icon = Path(save_assets.IMAGE).stem.casefold() + "_kor.png"
 
     def owners(name, path):
+        if name in (exp_ending_video.INPUT, exp_ending_subtitles.INPUT, "tools/freaks/exp_ending_video.py",
+                    "tools/freaks/exp_ending_subtitles.py") or name.startswith(exp_ending_subtitles.FONT_DIR + "/"):
+            return (exp_ending_video.UNIT,)
         if name.startswith("text/EXP/"):
             return ("exp",)
         if name.startswith("text/"):
@@ -311,6 +329,11 @@ def input_fingerprints(workspace, font_path):
     font_ids = {name: (str(path.resolve()), file_hash(path)) for name, path in fonts.items()}
     for unit in DEFAULT_FONTS:
         by_unit[unit]["font"] = (font_path is None, font_ids[unit if font_path is None else "override"])
+    if ending_input.is_file():
+        by_unit[exp_ending_video.UNIT]["tools"] = exp_ending_video.tool_stamp(WORK)
+    dotum = exp_ending_subtitles.dotum_path()
+    if ending_subtitle.is_file() and dotum.is_file():
+        by_unit[exp_ending_video.UNIT]["dotum"] = file_hash(dotum)
     return {unit: digest(json.dumps((environment, entries), sort_keys=True).encode("utf-8"))
             for unit, entries in by_unit.items()}
 
@@ -356,7 +379,7 @@ def reusable_rows(workspace, previous, unit, fingerprint):
         return None
 
 
-def workspace_jobs(workspace, font_path, mode, progress):
+def workspace_jobs(workspace, font_path, mode, progress, scratch):
     def read(name):
         return (workspace / "text" / name).read_text(encoding="utf-8")
 
@@ -383,12 +406,28 @@ def workspace_jobs(workspace, font_path, mode, progress):
                         batdat_editor=read(exp_scripts.editor_name(exp_batdat.NAME)),
                         executable_editor=read(exp_executable.EDITOR))
 
+    def ending():
+        source = workspace / exp_ending_video.INPUT
+        subtitle = workspace / exp_ending_subtitles.INPUT
+        if not source.is_file():
+            require(not subtitle.is_file(), "EXP ending SRT requires video/EXP/t010700_KOR.mp4")
+            return {}, {}, {exp_ending_video.UNIT: None}
+        path, details = scratch.enter_context(exp_ending_video.encode(
+            source, WORK, progress, subtitle=subtitle if subtitle.is_file() else None))
+        return {exp_ending_video.OUTPUT: path}, {}, {exp_ending_video.UNIT: details}
+
     return {"shared": shared, "mini": mini, "exp": exp,
             "exp_graphics": lambda: plan_exp_graphics(exp_graphics.load_edits(workspace / "graphics")),
-            "save_icon": lambda: plan_save_icon(save_assets.load_edit(workspace / "graphics"))}
+            "save_icon": lambda: plan_save_icon(save_assets.load_edit(workspace / "graphics")),
+            exp_ending_video.UNIT: ending}
 
 
 def execute(mode, font_path=None, *, workspace=REPO):
+    with ExitStack() as scratch:
+        return execute_with_scratch(mode, font_path, workspace, scratch)
+
+
+def execute_with_scratch(mode, font_path, workspace, scratch):
     require(mode in ("verify", "rebuild"), "Unknown pipeline mode")
     workspace = Path(workspace).resolve()
     require(workspace == REPO.resolve(), "Asset workspace must be this repository")
@@ -402,9 +441,18 @@ def execute(mode, font_path=None, *, workspace=REPO):
     rebuilding = mode == "rebuild"
     inputs = input_fingerprints(workspace, font_path) if rebuilding else {}
     previous = last_success(workspace) if rebuilding else None
+    ending_output = safe_path(workspace / "rebuilt", exp_ending_video.OUTPUT)
+    require(ending_output == workspace / "rebuilt" / exp_ending_video.OUTPUT,
+            "EXP ending output must not be redirected")
+    remove_ending = rebuilding and ending_output.exists() and not (workspace / exp_ending_video.INPUT).is_file()
+    if remove_ending:
+        old = next((row for row in (previous or {}).get("outputs", ()) if row["path"] == exp_ending_video.OUTPUT), None)
+        require(old is not None and ending_output.is_file() and ending_output.stat().st_size == old["size"]
+                and file_hash(ending_output) == old["sha256"],
+                "An untracked EXP ending SFD exists in rebuilt; move it aside before rebuilding without the MP4")
     outputs, rows, units, report = {}, {}, {}, {}
     rebuilt_units = []
-    for unit, build in workspace_jobs(workspace, font_path, mode, progress).items():
+    for unit, build in workspace_jobs(workspace, font_path, mode, progress, scratch).items():
         known = reusable_rows(workspace, previous, unit, inputs[unit]) if rebuilding else None
         if known is not None:
             progress(f"[CACHE] {unit}: reused {len(known)} verified outputs")
@@ -429,8 +477,14 @@ def execute(mode, font_path=None, *, workspace=REPO):
                 "Build inputs changed during rebuild; rerun with the final TXT/PNG files")
         progress("[9/9] Writing verified files and reports")
         for index, (name, data) in enumerate(outputs.items(), 1):
-            write_generated(workspace / "rebuilt" / name, data)
+            if name == exp_ending_video.OUTPUT:
+                exp_ending_video.publish(data, ending_output, rows[name])
+            else:
+                write_generated(workspace / "rebuilt" / name, data)
             progress(f"[WRITE {index}/{len(outputs)}] {name}")
+        if remove_ending:
+            ending_output.unlink()
+            progress("[EXP ENDING] Removed the previous generated replacement; use the original")
         report_bytes = (json.dumps(report, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
         write_generated(WORK / "evidence/pipeline-rebuild.json", report_bytes)
         write_generated(workspace / "build.json",

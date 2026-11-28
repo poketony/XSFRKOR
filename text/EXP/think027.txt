@@ -29,7 +29,7 @@
 [JPN]
 ■■■■モモの技＝
 [KOR]
-■■■■모모 기술=
+■■■■모모의 기술=
 [END]
 
 [0000E648]
@@ -78,7 +78,7 @@ $col7AF9FB;$zoom15;　네 귀여움이 미워…
 [JPN]
 $zoom13;避けるほどの視線
 [KOR]
-$zoom13;피할 만큼의 시선
+$zoom13;피하고 싶은 시선
 [END]
 
 [0000E71E]
@@ -113,42 +113,42 @@ $zoom13;집행
 [JPN]
 $zoom13;ジャック・ケッチは殺し屋だ
 [KOR]
-$zoom13;잭 케치는 살인자다
+$zoom13;잭 케치는 사형 집행인이다
 [END]
 
 [0000E7BA]
 [JPN]
 $zoom13;筋肉増強剤
 [KOR]
-$zoom13;근육증강제
+$zoom13;근육 증강제
 [END]
 
 [0000E7CD]
 [JPN]
 $zoom13;第一角笛
 [KOR]
-$zoom13;제1 나팔
+$zoom13;제1 뿔피리
 [END]
 
 [0000E7DE]
 [JPN]
 $col7AF9FB;$zoom15;　全味方の攻撃能力をアップ！
 [KOR]
-$col7AF9FB;$zoom15;　모든 아군의 공격력 상승!
+$col7AF9FB;$zoom15;　아군 전체의 공격 능력 업!
 [END]
 
 [0000E80E]
 [JPN]
 $zoom13;第二角笛
 [KOR]
-$zoom13;제2 나팔
+$zoom13;제2 뿔피리
 [END]
 
 [0000E81F]
 [JPN]
 $zoom13;第三角笛（Ｌポイズン）
 [KOR]
-$zoom13;제3 나팔(L 포이즌)
+$zoom13;제3 뿔피리(L 포이즌)
 [END]
 
 [0000E83E]
@@ -162,12 +162,12 @@ $zoom13;풀 스로틀
 [JPN]
 $zoom13;友情の証
 [KOR]
-$zoom13;우정증표
+$zoom13;우정의 증표
 [END]
 
 [0000E866]
 [JPN]
 $zoom13;ブーストプレゼント
 [KOR]
-$zoom13;부스트 선물
+$zoom13;부스트 프레젠트
 [END]

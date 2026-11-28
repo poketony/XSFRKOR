@@ -43,7 +43,7 @@ $zoom14;$col7AF9FB;파워 충전 중$colc0c0c0;
 [JPN]
 $zoom13;フルカ　サール
 [KOR]
-$zoom13;풀카 사르
+$zoom13;푸르카 사르
 [END]
 
 [00005F74]

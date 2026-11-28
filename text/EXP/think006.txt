@@ -64,14 +64,14 @@ $zoom13;EAP탄
 [JPN]
 $zoom14;$colc0c0c0;対象者の活力を読んだ
 [KOR]
-$zoom14;$colc0c0c0;대상의 활력을 읽었다
+$zoom14;$colc0c0c0;대상자의 활력을 읽었다
 [END]
 
 [0000D5BC]
 [JPN]
 $zoom14;$colc0c0c0;対象者の精神力を読んだ
 [KOR]
-$zoom14;$colc0c0c0;대상의 정신력을 읽었다
+$zoom14;$colc0c0c0;대상자의 정신력을 읽었다
 [END]
 
 [0000D5E6]
@@ -148,14 +148,14 @@ $zoom13;파이어 브레스
 [JPN]
 $zoom13;邪視（Ｈストップ）
 [KOR]
-$zoom13;사시(H 스톱)
+$zoom13;사악한 시선(H 스톱)
 [END]
 
 [0000D6D5]
 [JPN]
 $zoom13;邪眼（Ｌスタン）
 [KOR]
-$zoom13;사안(L 스턴)
+$zoom13;사악한 눈(L 스턴)
 [END]
 
 [0000D6EE]

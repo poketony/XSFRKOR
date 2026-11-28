@@ -29,7 +29,7 @@
 [JPN]
 ■■■■モモの技＝
 [KOR]
-■■■■모모 기술=
+■■■■모모의 기술=
 [END]
 
 [00010188]
@@ -183,21 +183,21 @@
 [JPN]
 $zoom14;$col7AF9FB;記憶の車輪が動き出した！$colc0c0c0;
 [KOR]
-$zoom14;$col7AF9FB;기억의 바퀴가 움직였다!$colc0c0c0;
+$zoom14;$col7AF9FB;기억의 수레바퀴가 움직이기 시작했다!$colc0c0c0;
 [END]
 
 [00010314]
 [JPN]
 $zoom13;記憶の車輪
 [KOR]
-$zoom13;기억바퀴
+$zoom13;기억의 수레바퀴
 [END]
 
 [00010327]
 [JPN]
 $zoom14;$col7AF9FB;　　　白き衣が目覚めた！$colc0c0c0;
 [KOR]
-$zoom14;$col7AF9FB;　　　흰옷이 깨어났다!$colc0c0c0;
+$zoom14;$col7AF9FB;　　하얀 옷이 깨어났다!$colc0c0c0;
 [END]
 
 [0001035E]
@@ -225,7 +225,7 @@ $zoom14;$col7AF9FB;　　　흰옷이 깨어났다!$colc0c0c0;
 [JPN]
 $zoom14;$colc0c0c0;　真実の鏡からくもりが消え\n$col7AF9FB;　　　　ケイオスの魂\n$colc0c0c0;　　　　を映し出した$colc0c0c0;
 [KOR]
-$zoom14;$colc0c0c0;　진실의 거울이 맑아져\n$col7AF9FB;　　　　케이오스의 영혼\n$colc0c0c0;　　　　을 비추었다$colc0c0c0;
+$zoom14;$colc0c0c0;　진실의 거울에서 흐림이 걷히고\n$col7AF9FB;　　　　케이오스의 영혼$colc0c0c0;을\n　　　　　　비추었다$colc0c0c0;
 [END]
 
 [00010416]
@@ -246,7 +246,7 @@ $zoom13;과달루페의 기억
 [JPN]
 $zoom14;$colc0c0c0;　真実の鏡からくもりが消え\n$col7AF9FB;　　　　コスモスの魂\n$colc0c0c0;　　　　を映し出した$colc0c0c0;
 [KOR]
-$zoom14;$colc0c0c0;　진실의 거울이 맑아져\n$col7AF9FB;　　　　KOS-MOS의 영혼\n$colc0c0c0;　　　　을 비추었다$colc0c0c0;
+$zoom14;$colc0c0c0; 진실의 거울에서 흐림이 걷히고\n$col7AF9FB;　　KOS-MOS의 영혼$colc0c0c0;을\n　　　　　 비추었다$colc0c0c0;
 [END]
 
 [000104C0]
@@ -260,7 +260,7 @@ $zoom14;$colc0c0c0;　진실의 거울이 맑아져\n$col7AF9FB;　　　　KOS-
 [JPN]
 $zoom14;$colc0c0c0;　真実の鏡からくもりが消え\n$col7AF9FB;　　　　シオンの魂\n$colc0c0c0;　　　　を映し出した$colc0c0c0;
 [KOR]
-$zoom14;$colc0c0c0;　진실의 거울이 맑아져\n$col7AF9FB;　　　　시온의 영혼\n$colc0c0c0;　　　　을 비추었다$colc0c0c0;
+$zoom14;$colc0c0c0;　진실의 거울에서 흐림이 걷히고\n$col7AF9FB;　　　　　시온의 영혼$colc0c0c0;을\n　　　　　　비추었다$colc0c0c0;
 [END]
 
 [0001054E]
@@ -274,7 +274,7 @@ $zoom14;$colc0c0c0;　진실의 거울이 맑아져\n$col7AF9FB;　　　　시�
 [JPN]
 $zoom14;$colc0c0c0;　真実の鏡からくもりが消え\n$col7AF9FB;　　　　　ジンの魂\n$colc0c0c0;　　　　を映し出した$colc0c0c0;
 [KOR]
-$zoom14;$colc0c0c0;　진실의 거울이 맑아져\n$col7AF9FB;　　　　　진의 영혼\n$colc0c0c0;　　　　을 비추었다$colc0c0c0;
+$zoom14;$colc0c0c0;　진실의 거울에서 흐림이 걷히고\n$col7AF9FB;　　　　　 진의 영혼$colc0c0c0;을\n　　　　　　비추었다$colc0c0c0;
 [END]
 
 [000105DB]
@@ -288,7 +288,7 @@ $zoom14;$colc0c0c0;　진실의 거울이 맑아져\n$col7AF9FB;　　　　　�
 [JPN]
 $zoom14;$colc0c0c0;　真実の鏡からくもりが消え\n$col7AF9FB;　　　　ジギーの魂\n$colc0c0c0;　　　　を映し出した$colc0c0c0;
 [KOR]
-$zoom14;$colc0c0c0;　진실의 거울이 맑아져\n$col7AF9FB;　　　　지기의 영혼\n$colc0c0c0;　　　　을 비추었다$colc0c0c0;
+$zoom14;$colc0c0c0;　진실의 거울에서 흐림이 걷히고\n$col7AF9FB;　　　　　지기의 영혼$colc0c0c0;을\n　　　　　　비추었다$colc0c0c0;
 [END]
 
 [00010666]
@@ -302,7 +302,7 @@ $zoom14;$colc0c0c0;　진실의 거울이 맑아져\n$col7AF9FB;　　　　지�
 [JPN]
 $zoom14;$colc0c0c0;　真実の鏡からくもりが消え\n$col7AF9FB;　　　　　モモの魂\n$colc0c0c0;　　　　を映し出した$colc0c0c0;
 [KOR]
-$zoom14;$colc0c0c0;　진실의 거울이 맑아져\n$col7AF9FB;　　　　　모모의 영혼\n$colc0c0c0;　　　　을 비추었다$colc0c0c0;
+$zoom14;$colc0c0c0;　진실의 거울에서 흐림이 걷히고\n$col7AF9FB;　　　　　모모의 영혼$colc0c0c0;을\n　　　　　　비추었다$colc0c0c0;
 [END]
 
 [000106F3]
@@ -316,7 +316,7 @@ $zoom14;$colc0c0c0;　진실의 거울이 맑아져\n$col7AF9FB;　　　　　�
 [JPN]
 $zoom14;$colc0c0c0;　真実の鏡からくもりが消え\n$col7AF9FB;　　　　Ｊｒ．の魂\n$colc0c0c0;　　　　を映し出した$colc0c0c0;
 [KOR]
-$zoom14;$colc0c0c0;　진실의 거울이 맑아져\n$col7AF9FB;　　　　Jr.의 영혼\n$colc0c0c0;　　　　을 비추었다$colc0c0c0;
+$zoom14;$colc0c0c0;　진실의 거울에서 흐림이 걷히고\n$col7AF9FB;　　　　　Jr.의 영혼$colc0c0c0;을\n　　　　　　비추었다$colc0c0c0;
 [END]
 
 [00010777]
@@ -330,14 +330,14 @@ $zoom14;$colc0c0c0;　진실의 거울이 맑아져\n$col7AF9FB;　　　　Jr.�
 [JPN]
 $zoom14;$col7AF9FB;　真実の鏡が魂を吸い尽くした！$colc0c0c0;
 [KOR]
-$zoom14;$col7AF9FB;　진실의 거울, 영혼 전부 흡수!$colc0c0c0;
+$zoom14;$col7AF9FB;　진실의 거울이 영혼을 모조리 빨아들였다!$colc0c0c0;
 [END]
 
 [000107C5]
 [JPN]
 $zoom14;$colc0c0c0;　真実の鏡はくもり始めた$colc0c0c0;
 [KOR]
-$zoom14;$colc0c0c0;　진실의 거울이 흐려진다$colc0c0c0;
+$zoom14;$colc0c0c0;　진실의 거울이 흐려지기 시작했다$colc0c0c0;
 [END]
 
 [000107FC]
@@ -393,7 +393,7 @@ $zoom14;$colc0c0c0;　진실의 거울이 흐려진다$colc0c0c0;
 [JPN]
 $zoom14;$col7AF9FB;　白き衣は癒しの土地を見つめた$colc0c0c0;
 [KOR]
-$zoom14;$col7AF9FB;　흰옷은 치유의 땅을 바라봤다$colc0c0c0;
+$zoom14;$col7AF9FB;　하얀 옷은 치유의 땅을 바라보았다$colc0c0c0;
 [END]
 
 [00010898]
@@ -428,7 +428,7 @@ $zoom14;$col7AF9FB;　흰옷은 치유의 땅을 바라봤다$colc0c0c0;
 [JPN]
 $zoom14;$col7AF9FB;　情熱の第一声が目覚めた！$colc0c0c0;
 [KOR]
-$zoom14;$col7AF9FB;　정열의 첫말이 깨어났다!$colc0c0c0;
+$zoom14;$col7AF9FB;　정열의 첫마디가 깨어났다!$colc0c0c0;
 [END]
 
 [00010915]
@@ -512,7 +512,7 @@ $zoom14;$col7AF9FB;　타깃이 사라졌다!$colc0c0c0;
 [JPN]
 $zoom14;$col7AF9FB;　争いへの扇動が目覚めた！$colc0c0c0;
 [KOR]
-$zoom14;$col7AF9FB;　다툼의 선동이 깨어났다!$colc0c0c0;
+$zoom14;$col7AF9FB;　분쟁의 선동이 깨어났다!$colc0c0c0;
 [END]
 
 [00010A58]
@@ -722,7 +722,7 @@ $zoom21;$col7AF9FB;　0$colc0c0c0;
 [JPN]
 $zoom13;聖母の愛情
 [KOR]
-$zoom13;성모애정
+$zoom13;성모의 사랑
 [END]
 
 [00010CA0]
@@ -757,14 +757,14 @@ $zoom13;기만에 젖은 백합(L 위크)
 [JPN]
 $zoom13;心に貫く失望の光（ＬエーテルＤＤ）
 [KOR]
-$zoom13;마음 꿰뚫는 실망의 빛(L 에테르 DD)
+$zoom13;마음을 꿰뚫는 실망의 빛(L 에테르 DD)
 [END]
 
 [00010D51]
 [JPN]
 $zoom13;降臨し甘い囁き（Ｌスタン）
 [KOR]
-$zoom13;강림한 단 속삭임(L 스턴)
+$zoom13;강림한 달콤한 속삭임(L 스턴)
 [END]
 
 [00010D74]
@@ -785,7 +785,7 @@ $zoom13;정열의 눈빛
 [JPN]
 $zoom13;魂の浄化
 [KOR]
-$zoom13;영혼정화
+$zoom13;영혼의 정화
 [END]
 
 [00010DAD]
@@ -806,7 +806,7 @@ $zoom13;게헨나
 [JPN]
 $zoom13;フレアブラスト
 [KOR]
-$zoom13;플레어블래스트
+$zoom13;플레어 블래스트
 [END]
 
 [00010DE8]

@@ -29,7 +29,7 @@
 [JPN]
 ■■■■モモの技＝
 [KOR]
-■■■■모모 기술=
+■■■■모모의 기술=
 [END]
 
 [0000EC08]
@@ -57,7 +57,7 @@
 [JPN]
 $zoom14;$colc0c0c0;　　　Ｊｒ．達の脳にサクラの意識が流れた\n$col7AF9FB;ＢＣゾーンを攻撃した後にブーストで繋いで。。。$colc0c0c0;
 [KOR]
-$zoom14;$colc0c0c0;　　　Jr. 일행의 뇌로 사쿠라의 의식이 흘렀다\n$col7AF9FB;BC 존을 공격한 뒤 부스트로 이어서。。。$colc0c0c0;
+$zoom14;$colc0c0c0; Jr. 일행의 뇌에 사쿠라의 의식이 흘러들었다\n$col7AF9FB;　 BC존을 공격한 다음 부스트로 이어서・・・$colc0c0c0;
 [END]
 
 [0000ECDB]
@@ -71,7 +71,7 @@ $zoom14;$colc0c0c0;　　사쿠라의 의식이 끊겼다$colc0c0c0;
 [JPN]
 $zoom14;$colc0c0c0;　　Ｊｒ．達の脳にサクラの意識が流れた\n$col7AF9FB;ＢＣゾーンを攻撃した後にブーストで繋いで\nＣＢをヒットさせればブレイクが発生するわ$colc0c0c0;
 [KOR]
-$zoom14;$colc0c0c0;　　Jr. 일행의 뇌에 사쿠라의 의식이 흘러들었다\n$col7AF9FB;BC 존을 공격한 뒤 부스트로 이어서\nCB를 명중시키면 브레이크가 발생해$colc0c0c0;
+$zoom14;$colc0c0c0;　 Jr. 일행의 뇌에 사쿠라의 의식이 흘러들었다\n$col7AF9FB;　　　BC존을 공격한 다음 부스트로 이어서\n　　　　 CB를 맞히면 브레이크가 일어나$colc0c0c0;
 [END]
 
 [0000EDB8]
@@ -197,7 +197,7 @@ $zoom14;$colc0c0c0;　　Jr. 일행의 뇌에 사쿠라의 의식이 흘러들�
 [JPN]
 $zoom14;$col7AF9FB;アルベドの再生能力が低下した$colc0c0c0;
 [KOR]
-$zoom14;$col7AF9FB;알베도의 재생력이 저하됐다$colc0c0c0;
+$zoom14;$col7AF9FB;알베도의 재생 능력이 저하됐다$colc0c0c0;
 [END]
 
 [0000EF22]
@@ -218,7 +218,7 @@ $zoom14;$col7AF9FB;알베도의 재생력이 저하됐다$colc0c0c0;
 [JPN]
 $zoom14;$col7AF9FB;アルベドの再生能力が限界に達した$colc0c0c0;
 [KOR]
-$zoom14;$col7AF9FB;알베도의 재생력이 한계에 달했다$colc0c0c0;
+$zoom14;$col7AF9FB;알베도의 재생 능력이 한계에 달했다$colc0c0c0;
 [END]
 
 [0000EF82]
@@ -232,7 +232,7 @@ $zoom14;$col7AF9FB;알베도의 재생력이 한계에 달했다$colc0c0c0;
 [JPN]
 $zoom14;$col7AF9FB;ステータスウィンドウが消された！$colc0c0c0;
 [KOR]
-$zoom14;$col7AF9FB;스테이터스 창이 지워졌다!$colc0c0c0;
+$zoom14;$col7AF9FB;스테이터스 윈도우가 사라졌다!$colc0c0c0;
 [END]
 
 [0000EFE1]
@@ -246,7 +246,7 @@ $zoom14;$col7AF9FB;스테이터스 창이 지워졌다!$colc0c0c0;
 [JPN]
 $zoom14;$col7AF9FB;アルベドの両腕がしびれた！$colc0c0c0;
 [KOR]
-$zoom14;$col7AF9FB;알베도의 두 팔이 저렸다!$colc0c0c0;
+$zoom14;$col7AF9FB;알베도의 양팔이 마비됐다!$colc0c0c0;
 [END]
 
 [0000F07F]
@@ -309,7 +309,7 @@ $zoom14;$col7AF9FB;알베도의 양팔을 파괴했다!$colc0c0c0;
 [JPN]
 $zoom13;欲望の解放
 [KOR]
-$zoom13;욕망해방
+$zoom13;욕망의 해방
 [END]
 
 [0000F167]
@@ -323,7 +323,7 @@ $zoom13;캐리언 오브 소울 Ⅰ(L 에테르 DD)
 [JPN]
 $zoom13;キャリオン　オブ　ソウルⅡ　−ＨＰ吸収−
 [KOR]
-$zoom13;캐리언 오브 소울 Ⅱ　-HP 흡수-
+$zoom13;캐리언 오브 소울 Ⅱ -HP 흡수-
 [END]
 
 [0000F1CD]
@@ -351,7 +351,7 @@ $zoom13;리제너레이션
 [JPN]
 $zoom13;思念の衝撃波
 [KOR]
-$zoom13;사념충격파
+$zoom13;사념의 충격파
 [END]
 
 [0000F21B]
@@ -372,28 +372,28 @@ $zoom13;사념충격파
 [JPN]
 $zoom14;$colc0c0c0;　　　貫いた右手には\n$col7AF9FB;　紅い血$colc0c0c0;が染み付いていた
 [KOR]
-$zoom14;$colc0c0c0;　　　꿰뚫은 오른손에는\n$col7AF9FB;　붉은 피$colc0c0c0;가 배었다
+$zoom14;$colc0c0c0;　　 꿰뚫은 오른손에는\n$col7AF9FB;　 붉은 피$colc0c0c0;가 묻어 있었다
 [END]
 
 [0000F28D]
 [JPN]
 $zoom14;$colc0c0c0;　　　貫いた右手には\n$col7AF9FB;　紅い血液$colc0c0c0;が染み付いていた
 [KOR]
-$zoom14;$colc0c0c0;　　　꿰뚫은 오른손에는\n$col7AF9FB;　붉은 혈액$colc0c0c0;이 배었다
+$zoom14;$colc0c0c0;　　　꿰뚫은 오른손에는\n$col7AF9FB;　 붉은 혈액$colc0c0c0;이 묻어 있었다
 [END]
 
 [0000F2E7]
 [JPN]
 $zoom14;$colc0c0c0;　　　　貫いた右手には\n$col7AF9FB;　どす黒い血$colc0c0c0;が染み付いていた
 [KOR]
-$zoom14;$colc0c0c0;　　　　꿰뚫은 오른손에는\n$col7AF9FB;　검붉은 피$colc0c0c0;가 묻어 있었다
+$zoom14;$colc0c0c0;　　　 꿰뚫은 오른손에는\n$col7AF9FB;　　검붉은 피$colc0c0c0;가 묻어 있었다
 [END]
 
 [0000F345]
 [JPN]
 $zoom13;キャリオン　オブ　ソウルⅢ　−ＥＰ吸収−
 [KOR]
-$zoom13;캐리언 오브 소울 Ⅲ　-EP 흡수-
+$zoom13;캐리언 오브 소울 Ⅲ -EP 흡수-
 [END]
 
 [0000F381]
@@ -414,5 +414,5 @@ $zoom13;선더 블래스트
 [JPN]
 $zoom13;アイスブラスト
 [KOR]
-$zoom13;아이스블래스트
+$zoom13;아이스 블래스트
 [END]

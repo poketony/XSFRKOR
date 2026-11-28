@@ -29,7 +29,7 @@
 [JPN]
 ■■■■モモの技＝
 [KOR]
-■■■■모모 기술=
+■■■■모모의 기술=
 [END]
 
 [0000D224]
@@ -64,21 +64,21 @@
 [JPN]
 $zoom14;$colc0c0c0;　　吸収した体液を解析中・・$colc0c0c0;
 [KOR]
-$zoom14;$colc0c0c0;　　흡수 체액 분석 중・・・$colc0c0c0;
+$zoom14;$colc0c0c0;　흡수한 체액을 분석 중・・・$colc0c0c0;
 [END]
 
 [0000D289]
 [JPN]
 $zoom14;$colc0c0c0;　　ゲノム解析・・・失敗$colc0c0c0;
 [KOR]
-$zoom14;$colc0c0c0;　　게놈 해석・・・ 실패$colc0c0c0;
+$zoom14;$colc0c0c0;　　 게놈 분석・・・ 실패$colc0c0c0;
 [END]
 
 [0000D2C0]
 [JPN]
 $zoom14;$colc0c0c0;　　ゲノム解析・・・完了$colc0c0c0;
 [KOR]
-$zoom14;$colc0c0c0;　　게놈 해석・・・ 완료$colc0c0c0;
+$zoom14;$colc0c0c0;　　 게놈 분석・・・ 완료$colc0c0c0;
 [END]
 
 [0000D2F7]
@@ -99,7 +99,7 @@ $zoom14;$colc0c0c0;　　게놈 해석・・・ 완료$colc0c0c0;
 [JPN]
 $col7AF9FB;$zoom14;　少し体質が硬化した
 [KOR]
-$col7AF9FB;$zoom14;　체질이 좀 굳어졌다
+$col7AF9FB;$zoom14;　몸이 조금 단단해졌다
 [END]
 
 [0000D33B]
@@ -141,7 +141,7 @@ $col7AF9FB;$zoom14;　체질이 좀 굳어졌다
 [JPN]
 $zoom13;横殴打
 [KOR]
-$zoom13;횡타격
+$zoom13;옆 후려치기
 [END]
 
 [0000D391]
@@ -169,7 +169,7 @@ $zoom13;셰이브 오라
 [JPN]
 $zoom13;体液吸収
 [KOR]
-$zoom13;체액흡수
+$zoom13;체액 흡수
 [END]
 
 [0000D3DD]
@@ -204,7 +204,7 @@ $zoom13;부스트 원
 [JPN]
 $zoom13;全能性カルス
 [KOR]
-$zoom13;전능성캘러스
+$zoom13;전능성 캘러스
 [END]
 
 [0000D423]
@@ -239,5 +239,5 @@ $zoom13;전능성캘러스
 [JPN]
 $zoom13;精神吸収
 [KOR]
-$zoom13;정신흡수
+$zoom13;정신 흡수
 [END]

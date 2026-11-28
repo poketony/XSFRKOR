@@ -29,7 +29,7 @@
 [JPN]
 ■■■■モモの技＝
 [KOR]
-■■■■모모 기술=
+■■■■모모의 기술=
 [END]
 
 [0000CB74]
@@ -43,7 +43,7 @@
 [JPN]
 $col7AF9FB;$zoom15;　ノーマルブースト補給＋１
 [KOR]
-$col7AF9FB;$zoom15;　노멀 부스트 보급 +1
+$col7AF9FB;$zoom15;　노멀 부스트 보급+1
 [END]
 
 [0000CBAD]
@@ -57,26 +57,26 @@ $zoom13;12.7mm 기관총
 [JPN]
 $col7AF9FB;$zoom15;　ＡＧＬ（素早さ）ダウン
 [KOR]
-$col7AF9FB;$zoom15;　AGL(민첩성) 하락
+$col7AF9FB;$zoom15;　AGL(속도) 다운
 [END]
 
 [0000CBF4]
 [JPN]
 $zoom13;０距離連射
 [KOR]
-$zoom13;0거리 연사
+$zoom13;영거리 연사
 [END]
 
 [0000CC07]
 [JPN]
 $zoom13;オート連射
 [KOR]
-$zoom13;자동 연사
+$zoom13;오토 연사
 [END]
 
 [0000CC1A]
 [JPN]
 $zoom13;オートミサイル
 [KOR]
-$zoom13;자동 미사일
+$zoom13;오토 미사일
 [END]

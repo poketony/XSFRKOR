@@ -1,6 +1,7 @@
 """Check the scoped EXP renderer, pause centering and CF boundary in native code."""
 
 import struct
+from itertools import combinations
 
 import audit_exp_strings as audit
 import exp_runtime as runtime
@@ -466,6 +467,89 @@ def verify_menu_details(machine):
                 "EXP animated help changed a non-comma advance")
 
 
+def verify_detail_layout(machine, menu):
+    uc, records = machine.uc, []
+    uc.mem_write(TABLES[menu.name][1], menu.data)
+    on, off = (machine.elf.data[at:at + 8]
+               for at in (runtime.QUEUE_CONTROL_FILE, runtime.QUEUE_CONTROL_FILE + 9))
+
+    def capture(uc, address, size, unused):
+        raw = bytes(uc.mem_read(machine.reg("A2"), 512))
+        body = raw[:8] if raw[0] == 0x17 else raw.split(b"\0", 1)[0]
+        records.append((machine.reg("A0"), machine.reg("A1"), body, machine.reg("A3")))
+        uc.reg_write(mips.UC_MIPS_REG_V0, 0)
+        uc.reg_write(mips.UC_MIPS_REG_PC, machine.reg("RA"))
+
+    def run(start, end, **registers):
+        records.clear()
+        for reg, value in machine.saved.items():
+            uc.reg_write(reg, value)
+        registers.update(SP=machine.machine.STACK, RA=machine.machine.STOP)
+        for reg, value in registers.items():
+            uc.reg_write(getattr(mips, "UC_MIPS_REG_" + reg), value)
+        uc.emu_start(start, end, count=20000)
+        require(machine.reg("PC") == end and machine.reg("SP") == machine.machine.STACK,
+                f"EXP menu detail loop did not return normally: {start:X}")
+        return records[:]
+
+    def width(raw, zoom=12, scoped=True):
+        prefix = f"$init;$han1;$zoom{zoom};".encode("ascii")
+        return rendered_width(machine, prefix + (on if scoped else b"") + raw)[0]
+
+    attrs = menu.strings[304:313]
+    widths = {body: width(body) for body in attrs}
+    dot = b"\xa1\xa6"
+    require(width(dot) == 14, "EXP attribute separator advance differs")
+    require(all(menu.strings[i] and b"$" not in menu.strings[i] for i in (263, 324)),
+            "EXP menu label still has its old zoom")
+    warning, condition = menu.strings[231], menu.strings[320]
+    warning_width = width(warning, zoom=13)
+    require(width(warning, zoom=13, scoped=False) - warning_width == 7 * warning.count(b" "),
+            "EXP result warning space advance differs")
+    condition_width = width(condition)
+    loops = ((0x21D020, 0x21D0AC, "S4", "S5", "S3", 0xC7),
+             (0x21D50C, 0x21D59C, "S3", "S6", "S4", 0xC7),
+             (0x21D980, 0x21DA0C, "S6", "S4", "S3", 0xB3),
+             (0x21DDFC, 0x21DE94, "S1", "S5", "S3", 0xCF))
+    hook = uc.hook_add(UC_HOOK_CODE, capture, begin=runtime.QUEUE, end=runtime.QUEUE)
+    try:
+        cases = ((), *combinations(range(9), 1), *combinations(range(9), 2))
+        for start, end, ptr, xreg, yreg, yoff in loops:
+            for case in cases:
+                uc.mem_write(BUFFER + 14, struct.pack("<H", sum(1 << bit for bit in case)))
+                draws = run(start, end, S2=0, V1=0, **{ptr: BUFFER, xreg: 100, yreg: 80})
+                expected, x, y = [], 200, 80 + yoff
+                for i, bit in enumerate(case):
+                    if i:
+                        expected.append((x, y, dot, 0))
+                        x += 15
+                    raw = attrs[bit]
+                    expected.extend(((0, 0, on, 0), (x, y, raw, 0), (0, 0, off, 0)))
+                    x += widths[raw] + 1
+                require(draws == expected, f"EXP attribute placement differs: {start:X}, bits {case}")
+        uc.mem_write(machine.machine.STACK, b"7\0")
+        draws = run(0x21D5C0, 0x21D5F4, S4=80, S5=200, S6=100)
+        require(draws == [(0, 0, on, 0), (200, 299, condition, 0), (0, 0, off, 0),
+                          (201 + condition_width, 299, b"7", 0)], "EXP condition number placement differs")
+        uc.mem_write(machine.elf.gp - 0x5668, struct.pack("<I", 0))
+        draws = run(0x22F388, 0x22F3B8, S2=100, S3=244)
+        require(draws == [(0, 0, on, 0), (124, 316, warning, 0), (0, 0, off, 0)],
+                "EXP result overflow warning is missing its narrow space scope")
+        for index, x in ((runtime.SETTINGS_EXIT_ID, 176), (219, 182)):
+            offset = struct.unpack_from("<I", menu.data, index * 4)[0]
+            uc.mem_write(BUFFER, struct.pack("<I", runtime.MAINMENU_BASE + offset))
+            draws = run(runtime.CONFIRMATION_DRAW - 12, runtime.CONFIRMATION_DRAW + 8,
+                        S0=166, S1=100, S2=BUFFER)
+            require(draws == [(0, 0, on, 0), (x, 119, menu.strings[index], 4), (0, 0, off, 0)],
+                    "EXP settings exit moved the wrong confirmation body")
+    finally:
+        uc.hook_del(hook)
+    settings_margin = 166 + 178 - (176 + width(menu.strings[runtime.SETTINGS_EXIT_ID]) + 1)
+    require(settings_margin >= 0, "EXP settings exit text exceeds its confirmation frame")
+    return {"attribute_cases": len(cases) * len(loops), "condition_width": condition_width,
+            "result_warning_width": warning_width, "settings_exit_right_margin": settings_margin}
+
+
 def verify_umn(machine, menu):
     uc = machine.uc
     uc.mem_write(TABLES[menu.name][1], menu.data)
@@ -533,13 +617,68 @@ def verify_umn(machine, menu):
     return {"list_widths": list_widths, "confirmation_widths": confirm_widths, "maximum_center_error": maximum_error}
 
 
-def verify(original, data, fonts, battle_overlay, enemy_names, text_targets, menu_tables, *, umn_spacing=False):
-    checks, enemies, gameplay_pause, menu_body, umn = 0, [], [], [], []
+def verify_artwork(machine, unscoped, text_targets):
+    queue, pointer = BUFFER + 0x1000, GLOBAL + 0x124
+
+    def packet(probe, call, base, first):
+        uc = probe.uc
+        uc.mem_write(GLOBAL + 4, b"\x09\0")
+        uc.mem_write(queue - 1, b"\xa5" * 512)
+        uc.mem_write(pointer, struct.pack("<I", queue))
+        for reg, value in probe.saved.items():
+            uc.reg_write(reg, value)
+        uc.reg_write(mips.UC_MIPS_REG_0 + base, 0x680000)
+        for name, value in (("SP", probe.machine.STACK), ("A0", 96 if first else 32),
+                            ("A1", 200 if first else 32), ("A2", 0xFFFFFF if first else 0xFFFFFFFFFFFFFFFF)):
+            uc.reg_write(getattr(mips, "UC_MIPS_REG_" + name), value)
+        uc.emu_start(call - 4 if first else call, call + 8, count=10000)
+        size = struct.unpack("<I", uc.mem_read(pointer, 4))[0] - queue
+        require(probe.reg("PC") == call + 8 and probe.reg("SP") == probe.machine.STACK
+                and 10 < size < 511 and uc.mem_read(queue - 1, 1) == b"\xa5"
+                and uc.mem_read(queue + size, 1) == b"\xa5", "EXP artwork queue crossed its bounds")
+        return bytes(uc.mem_read(queue, size))
+
+    counts = []
+    for index, (call, original, base) in enumerate(runtime.ARTWORK_CALLS):
+        source = text_targets.get(original, original)
+        body = audit.control_text(unscoped.elf.data, unscoped.elf.offset(source))[0]
+        formatted = runtime.pause_spacing(body, reset=False)
+        before = packet(unscoped, call, base, index == 0)
+        after = packet(machine, call, base, index == 0)
+        require(before.endswith(body + b"\0") and after == before[:-len(body) - 1] + formatted + b"\0",
+                "EXP artwork changed the draw position, color or queued controls")
+        following = b"\x01\x1c\x04\xc8A B"
+        previous = unscoped.render(before[2:-1] + following)
+        current = machine.render(after[2:-1] + following)
+        require(previous[-3]["x"] == current[-3]["x"]
+                and bytes(machine.uc.mem_read(SCRATCH + 0x18, 1)) == bytes(unscoped.uc.mem_read(SCRATCH + 0x18, 1)),
+                "EXP artwork changed the next field's position or font mode")
+        changed = 0
+        for old, new in zip(previous, current, strict=True):
+            width = lambda glyph: glyph["next_x"] - glyph["x"]
+            if old["source_end"] <= len(before) - 3 and before[old["source_end"] + 1] == 32:
+                require(width(new) < width(old), "EXP artwork space did not shrink")
+                changed += 1
+            else:
+                require(width(old) == width(new)
+                        and all(old[key] == new[key] for key in ("y", "sheet", "atlas_x", "atlas_y", "width", "height")),
+                        "EXP artwork changed a non-space glyph or the following text")
+        require(changed > 0 or b" " not in body, "EXP artwork narrow spaces not exercised")
+        counts.append(changed)
+    return counts
+
+
+def verify(original, data, fonts, battle_overlay, enemy_names, text_targets, menu_tables, *, umn_spacing=False,
+           unscoped_artwork=None):
+    checks, enemies, gameplay_pause, menu_body, umn, artwork = 0, [], [], [], [], []
+    details = []
     for font in fonts:
         current = ExecutableMachine(data, font)
         prior = ExecutableMachine(original, font)
         checks += verify_font(current, prior)
         verify_pause(current)
+        if unscoped_artwork is not None:
+            artwork.append(verify_artwork(current, ExecutableMachine(unscoped_artwork, font), text_targets))
         gameplay_pause.append(verify_game_pause(current, text_targets))
         verify_cf(current)
         verify_queue(current)
@@ -547,10 +686,12 @@ def verify(original, data, fonts, battle_overlay, enemy_names, text_targets, men
         menu_body.append(verify_menu_body(current, prior, menu.strings, tutorial.strings))
         if umn_spacing:
             umn.append(verify_umn(current, menu))
+            details.append(verify_detail_layout(current, menu))
         enemies.append(verify_enemy_names(current, battle_overlay, enemy_names))
         verify_menu_details(current)
     return {"font_width_draw_cases": checks, "pause_centered": True, "gameplay_pause": gameplay_pause,
             "cf_clip_restore": True,
             "scoped_queue": True, "menu_body_spacing": menu_body, "umn_spacing": umn,
-            "animated_comma_and_save_title": True, "enemy_names": enemies,
+            "detail_layout": details,
+            "animated_comma_and_save_title": True, "enemy_names": enemies, "artwork_spaces": artwork,
             "native_scope": "EXP width/parser/typewriter; no GS rendering"}

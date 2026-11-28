@@ -29,7 +29,7 @@
 [JPN]
 ■■■■モモの技＝
 [KOR]
-■■■■모모 기술=
+■■■■모모의 기술=
 [END]
 
 [0000C6D4]
@@ -43,12 +43,12 @@
 [JPN]
 $col7AF9FB;$zoom15;　ＡＧＬ（素早さ）ダウン
 [KOR]
-$col7AF9FB;$zoom15;　AGL(민첩성) 하락
+$col7AF9FB;$zoom15;　AGL(속도) 다운
 [END]
 
 [0000C713]
 [JPN]
 $zoom13;０距離連射
 [KOR]
-$zoom13;0거리 연사
+$zoom13;영거리 연사
 [END]

@@ -29,7 +29,7 @@
 [JPN]
 ■■■■モモの技＝
 [KOR]
-■■■■모모 기술=
+■■■■모모의 기술=
 [END]
 
 [0000BB48]
@@ -43,7 +43,7 @@
 [JPN]
 $zoom15;$col7AF9FB;　現在のイベントスロットをメモリー$colc0c0c0;
 [KOR]
-$zoom15;$col7AF9FB;　현재 이벤트 슬롯을 기억$colc0c0c0;
+$zoom15;$col7AF9FB;　현재 이벤트 슬롯을 메모리에 저장$colc0c0c0;
 [END]
 
 [0000BB94]

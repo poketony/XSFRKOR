@@ -8,7 +8,7 @@
 [JPN]
 chaos
 [KOR]
-케이오스
+chaos
 [END]
 
 [00000001]
@@ -22,28 +22,28 @@ KOS-MOS
 [JPN]
 Shion
 [KOR]
-시온
+Shion
 [END]
 
 [00000003]
 [JPN]
 Jin
 [KOR]
-진
+Jin
 [END]
 
 [00000004]
 [JPN]
 Ziggy
 [KOR]
-지기
+Ziggy
 [END]
 
 [00000005]
 [JPN]
 M.O.M.O.
 [KOR]
-모모
+M.O.M.O.
 [END]
 
 [00000006]
@@ -78,168 +78,168 @@ E.S. Asher
 [JPN]
 -reserve-
 [KOR]
--예비-
+-reserve-
 [END]
 
 [0000000B]
 [JPN]
 -reserve-
 [KOR]
--예비-
+-reserve-
 [END]
 
 [0000000C]
 [JPN]
 Canaan
 [KOR]
-가나안
+Canaan
 [END]
 
 [0000000D]
 [JPN]
 Allen
 [KOR]
-알렌
+Allen
 [END]
 
 [0000000E]
 [JPN]
 -reserve-
 [KOR]
--예비-
+-reserve-
 [END]
 
 [0000000F]
 [JPN]
 -reserve-
 [KOR]
--예비-
+-reserve-
 [END]
 
 [00000010]
 [JPN]
 -reserve-
 [KOR]
--예비-
+-reserve-
 [END]
 
 [00000011]
 [JPN]
 ｃｈａｏｓ
 [KOR]
-케이오스
+ｃｈａｏｓ
 [END]
 
 [00000012]
 [JPN]
 ＫＯＳ‐ＭＯＳ
 [KOR]
-KOS-MOS
+ＫＯＳ‐ＭＯＳ
 [END]
 
 [00000013]
 [JPN]
 Ｓｈｉｏｎ
 [KOR]
-시온
+Ｓｈｉｏｎ
 [END]
 
 [00000014]
 [JPN]
 Ｊｉｎ
 [KOR]
-진
+Ｊｉｎ
 [END]
 
 [00000015]
 [JPN]
 Ｚｉｇｇｙ
 [KOR]
-지기
+Ｚｉｇｇｙ
 [END]
 
 [00000016]
 [JPN]
 Ｍ．Ｏ．Ｍ．Ｏ．
 [KOR]
-모모
+Ｍ．Ｏ．Ｍ．Ｏ．
 [END]
 
 [00000017]
 [JPN]
 Ｊｒ．
 [KOR]
-Jr.
+Ｊｒ．
 [END]
 
 [00000018]
 [JPN]
 Ｅ．Ｓ．Ｄｉｎａｈ
 [KOR]
-Ｅ．Ｓ． 디나
+Ｅ．Ｓ．Ｄｉｎａｈ
 [END]
 
 [00000019]
 [JPN]
 Ｅ．Ｓ．Ｚｅｂｕｌｕｎ
 [KOR]
-Ｅ．Ｓ． 스불론
+Ｅ．Ｓ．Ｚｅｂｕｌｕｎ
 [END]
 
 [0000001A]
 [JPN]
 Ｅ．Ｓ．Ａｓｈｅｒ
 [KOR]
-Ｅ．Ｓ． 아셀
+Ｅ．Ｓ．Ａｓｈｅｒ
 [END]
 
 [0000001B]
 [JPN]
 -reserve-
 [KOR]
--예비-
+-reserve-
 [END]
 
 [0000001C]
 [JPN]
 -reserve-
 [KOR]
--예비-
+-reserve-
 [END]
 
 [0000001D]
 [JPN]
 Ｃａｎａａｎ
 [KOR]
-가나안
+Ｃａｎａａｎ
 [END]
 
 [0000001E]
 [JPN]
 Ａｌｌｅｎ
 [KOR]
-알렌
+Ａｌｌｅｎ
 [END]
 
 [0000001F]
 [JPN]
 -reserve-
 [KOR]
--예비-
+-reserve-
 [END]
 
 [00000020]
 [JPN]
 -reserve-
 [KOR]
--예비-
+-reserve-
 [END]
 
 [00000021]
 [JPN]
 -reserve-
 [KOR]
--예비-
+-reserve-
 [END]
 
 [00000022]
@@ -386,28 +386,28 @@ $init;$bg2;$shadow+1,+3,000000;$zoom13;$han1;$prop0;$xx0,21;$colc0c0c0;
 [JPN]
 レベル１
 [KOR]
-레벨 1
+레벨 1 
 [END]
 
 [00000037]
 [JPN]
 レベル２
 [KOR]
-레벨 2
+레벨 2 
 [END]
 
 [00000038]
 [JPN]
 レベル３
 [KOR]
-레벨 3
+레벨 3 
 [END]
 
 [00000039]
 [JPN]
 レベル４
 [KOR]
-레벨 4
+레벨 4 
 [END]
 
 [0000003A]
@@ -512,7 +512,7 @@ $ry8;습득하겠습니까?
 [JPN]
 のクラスを修得可能になりました
 [KOR]
- 클래스를 습득할 수 있게 됐습니다
+클래스를 습득할 수 있게 됐습니다
 [END]
 
 [00000049]
@@ -981,7 +981,7 @@ X-BUSTER
 [JPN]
 アーチェリー
 [KOR]
-양궁
+아처리
 [END]
 
 [0000008C]
@@ -1072,7 +1072,7 @@ X-BUSTER
 [JPN]
 シュートバスター
 [KOR]
-슈트 버스터
+샷 버스터
 [END]
 
 [00000099]
@@ -1142,7 +1142,7 @@ X-BUSTER
 [JPN]
 大天使の鎮魂歌
 [KOR]
-대천사의 진혼가
+대천사의 진혼곡
 [END]
 
 [000000A3]
@@ -1184,7 +1184,7 @@ X-BUSTER
 [JPN]
 英雄剣舞
 [KOR]
-영웅 검무
+영웅검무
 [END]
 
 [000000A9]
@@ -1240,7 +1240,7 @@ X-BUSTER
 [JPN]
 マイクロミサイル
 [KOR]
-마이크로미사일
+마이크로 미사일
 [END]
 
 [000000B1]
@@ -1415,14 +1415,14 @@ X-BUSTER
 [JPN]
 Xenosaga EPISODEⅠ
 [KOR]
-Xenosaga EPISODEⅠ
+Xenosaga EPISODE Ⅰ
 [END]
 
 [000000CA]
 [JPN]
 Xenosaga EPISODEⅠ Reloaded
 [KOR]
-Xenosaga EPISODEⅠ Reloaded
+Xenosaga EPISODE Ⅰ Reloaded
 [END]
 
 [000000CB]
@@ -1492,7 +1492,7 @@ Xenosaga Freaks 제노코미
 [JPN]
 ジギー・コスモスの水着スキルを獲得した
 [KOR]
-지기·KOS-MOS의 수영복 스킬을 획득했다
+지기와 KOS-MOS의 수영복 스킬을 획득했다
 [END]
 
 [000000D5]
@@ -1688,7 +1688,7 @@ EP 1 or EP 1 리로디드
 [JPN]
 Ｂ
 [KOR]
-Ｂ
+B
 [END]
 
 [000000F1]
@@ -1723,7 +1723,7 @@ EP 1 or EP 1 리로디드
 [JPN]
 突
 [KOR]
-돌격
+관통
 [END]
 
 [000000F6]
@@ -1961,84 +1961,84 @@ EP 1 or EP 1 리로디드
 [JPN]
 Ｂ→Ｂ
 [KOR]
-Ｂ→Ｂ
+B→B
 [END]
 
 [00000118]
 [JPN]
 Ｂ→Ｃ
 [KOR]
-Ｂ→Ｃ
+B→C
 [END]
 
 [00000119]
 [JPN]
 Ｃ→Ｃ
 [KOR]
-Ｃ→Ｃ
+C→C
 [END]
 
 [0000011A]
 [JPN]
 Ｃ→Ｂ
 [KOR]
-Ｃ→Ｂ
+C→B
 [END]
 
 [0000011B]
 [JPN]
 Ｂ／Ｃ
 [KOR]
-Ｂ／Ｃ
+B/C
 [END]
 
 [0000011C]
 [JPN]
 Ａ／Ｂ／Ｃ
 [KOR]
-Ａ／Ｂ／Ｃ
+A/B/C
 [END]
 
 [0000011D]
 [JPN]
 Ａ
 [KOR]
-Ａ
+A
 [END]
 
 [0000011E]
 [JPN]
 Ａ→Ａ
 [KOR]
-Ａ→Ａ
+A→A
 [END]
 
 [0000011F]
 [JPN]
 Ｃ
 [KOR]
-Ｃ
+C
 [END]
 
 [00000120]
 [JPN]
 ＢＣ
 [KOR]
-ＢＣ
+BC
 [END]
 
 [00000121]
 [JPN]
 ＡＢＣ
 [KOR]
-ＡＢＣ
+ABC
 [END]
 
 [00000122]
 [JPN]
 Ｃ→Ｃ
 [KOR]
-Ｃ→Ｃ
+C→C
 [END]
 
 [00000123]
@@ -2115,7 +2115,7 @@ S 공격
 [JPN]
 遠隔
 [KOR]
-원격
+원거리
 [END]
 
 [0000012E]
@@ -2143,7 +2143,7 @@ S 공격
 [JPN]
 突
 [KOR]
-돌격
+관통
 [END]
 
 [00000132]
@@ -2185,14 +2185,14 @@ S 공격
 [JPN]
 Ｂ
 [KOR]
-Ｂ
+B
 [END]
 
 [00000138]
 [JPN]
 Ｓ
 [KOR]
-Ｓ
+S
 [END]
 
 [00000139]
@@ -2269,7 +2269,7 @@ S 공격
 [JPN]
 支援クリア
 [KOR]
-지원 해제
+지원 클리어
 [END]
 
 [00000144]
@@ -2283,14 +2283,14 @@ $zoom10,13;버스트 베일$zoom13;
 [JPN]
 Ｌスロウ
 [KOR]
-Ｌ 슬로
+L 슬로
 [END]
 
 [00000146]
 [JPN]
 Ｈロスト
 [KOR]
-Ｈ 로스트
+H 로스트
 [END]
 
 [00000147]
@@ -3032,7 +3032,7 @@ Segment F를 확인합니다
 [JPN]
 STARTボタンでリーダーを切り替えます
 [KOR]
-START 버튼으로 리더를 전환합니다
+START 버튼으로 리더를 변경합니다
 [END]
 
 [000001B1]
@@ -3088,14 +3088,14 @@ START 버튼으로 리더를 전환합니다
 [JPN]
 $ry14;Jrとモモの二人技$zoom10,13;『$zoom13;白銀の二重唱$zoom10,13;』$zoom13;を覚えた
 [KOR]
-$ry14;Jr.와 모모의 2인기 $zoom10,13;『$zoom13;백은의 이중창$zoom10,13;』$zoom13;을 익혔다
+$ry14;Jr.와 모모의 2인기 $zoom10,13;『$zoom13;백은의 이중창$zoom10,13;』$zoom13;을 배웠다
 [END]
 
 [000001B9]
 [JPN]
 $ry14;シオンとコスモスの二人技$zoom10,13;『$zoom13;重力拳$zoom10,13;』$zoom13;を覚えた
 [KOR]
-$ry14;시온과 KOS-MOS의 2인기 $zoom10,13;『$zoom13;중력권$zoom10,13;』$zoom13;을 익혔다
+$ry14;시온과 KOS-MOS의 2인기 $zoom10,13;『$zoom13;중력권$zoom10,13;』$zoom13;을 배웠다
 [END]
 
 [000001BA]
@@ -3816,7 +3816,7 @@ $zoom11,13;포맷하겠습니까?$zoom12,13;
 [JPN]
 スロット{SLOT}のメモリーカード（ＰＳ２）をチェック中です
 [KOR]
-슬롯{SLOT}의 메모리 카드(PS2)를 확인 중입니다
+슬롯 {SLOT}의 메모리 카드(PS2)를 체크 중
 [END]
 
 [00000221]
@@ -3963,7 +3963,7 @@ $zoom11,13;포맷하겠습니까?$zoom12,13;
 [JPN]
 ハードディスクドライブにアクセスできません
 [KOR]
-[하드 디스크 드라이브]에 액세스할 수 없습니다
+하드 디스크 드라이브에 액세스할 수 없습니다
 [END]
 
 [00000236]

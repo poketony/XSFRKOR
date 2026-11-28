@@ -23,6 +23,7 @@ DATA_ARRAYS = {
 BLOCK = re.compile(r"^\[([0-9A-F]{8})\]\n\[JPN\]\n(.*?)\n\[KOR\]\n(.*?)\n\[END\](?:\n|$)", re.M | re.S)
 ESCAPE = re.compile(r"\{([0-9A-F]{2}(?:[0-9A-F]{2})?)\}")
 CONTROL = re.compile(r"\{[0-9A-F]{2}(?:[0-9A-F]{2})?\}|\$[A-Za-z]+[^;\n]*;|&[0-9]{2}")
+BRACED_LABEL = re.compile(r"\{(?=[^{}\r\n]*[\uac00-\ud7a3])[^{}\r\n]+\}")
 ENCODING = "euc_jis_2004"
 
 
@@ -168,6 +169,10 @@ def encode(text, mapping=None):
         if escape:
             result.extend(bytes.fromhex(escape[1]))
             at = escape.end()
+        elif label := BRACED_LABEL.match(text, at):
+            # A Korean label may use ASCII braces; raw hex escapes keep priority.
+            result.extend(b"{" + encode(label[0][1:-1], mapping) + b"}")
+            at = label.end()
         else:
             char = text[at]
             require(char not in "{}\r\n", "Use literal \\n for an EXP line break; braces require a raw escape")

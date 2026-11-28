@@ -137,21 +137,26 @@ def encode(text, name, index, mapping=None):
     return sb.encode(text, mapping), None
 
 
-def umn_label_width(raw, index):
+def fixed_label_width(raw, index, cell, space):
     require(re.fullmatch(rb"(?:[\x20-\x22\x25-\x7e]|[\xa1-\xfe]{2})+", raw) is not None,
-            f"EXP MainMenu [{index}]: expected a plain U.M.N. label")
-    width = sum(8 if char == b" " else 15 for char in re.findall(rb"[\xa1-\xfe]{2}|.", raw))
+            f"EXP MainMenu [{index}]: expected a plain fixed-width label")
+    return sum(space if char == b" " else cell for char in re.findall(rb"[\xa1-\xfe]{2}|.", raw))
+
+
+def umn_label_width(raw, index):
+    width = fixed_label_width(raw, index, 15, 8)
     require(width <= (228 if index in UMN_CONFIRM else 456),
             f"EXP MainMenu [{index}]: U.M.N. label exceeds its centered field")
     return width
 
 
-def rebuild(data, name, translations, mapping=None, *, umn_spacing=False):
+def rebuild(data, name, translations, mapping=None, *, umn_spacing=False, detail_spacing=False):
     original = Table(data, name)
     require(set(translations) <= set(range(len(original.strings))), "Unknown EXP TXD entry")
     rows, numbers, changed = list(original.strings), dict(original.numbers), []
     umn = set(UMN_CONFIRM) | set(UMN_LIST) if umn_spacing and name == MAIN else set()
-    for index in sorted(translations.keys() | umn):
+    details = {263, 320, 324, *range(304, 313)} if detail_spacing and name == MAIN else set()
+    for index in sorted(translations.keys() | umn | details):
         raw, number = rows[index], None
         if index in translations:
             text = translations[index]
@@ -162,6 +167,15 @@ def rebuild(data, name, translations, mapping=None, *, umn_spacing=False):
             label = re.sub(rb"^\$rx[+-]?\d+;", b"", raw) if index in UMN_CONFIRM else raw
             width = umn_label_width(label, index)
             raw = f"$rx{116 - width // 2};".encode("ascii") + label if index in UMN_CONFIRM else label
+        if index in details:
+            if index in (263, 324):
+                # The Japanese labels' horizontal squeeze is not used for these Korean labels.
+                raw = raw.replace(b"$zoom10,13;", b"", 1).removesuffix(b"$zoom13;")
+                cell, space, limit = 15, 8, 126
+            else:
+                cell, space, limit = 14, 7, 70 if index == 320 else 49
+            require(fixed_label_width(raw, index, cell, space) <= limit,
+                    f"EXP MainMenu [{index}]: label exceeds its menu field")
         if raw == rows[index]:
             continue
         changed.append({"index": index, "old_bytes": len(rows[index]), "bytes": len(raw)})

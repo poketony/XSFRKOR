@@ -22,6 +22,9 @@ PROFILES = {
     "iwase/Treasure.txt": {"count": 18, "stride": 0x9b, "entry": 0x22cd08, "global": 0x697804,
                            "fields": (("Item", 0, 16), ("Locate", 0x11, 16), ("Expl", 0x22, 120))},
 }
+WIDE_LABELS = {"iwase/QuestMes.txt": {"Subject": 32, "Locate": 24},
+               "iwase/Treasure.txt": {"Item": 24, "Locate": 24}}
+WIDE_STRIDES = {"iwase/QuestMes.txt": 0xb50, "iwase/Treasure.txt": 0xc0}
 RECORD = re.compile(r"^No\.(\d+)\s*\{(.*?)^\}", re.M | re.S)
 VALUE = re.compile(r'^[ \t]*([A-Za-z]+):"([^"]*)"', re.M)
 
@@ -89,9 +92,22 @@ def fields(text, name):
     return result
 
 
-def limits(name):
-    return {f"{record:02d}.{key}": limit for record in range(1, PROFILES[name]["count"] + 1)
-            for key, _, limit in PROFILES[name]["fields"]}
+def profile(name, expanded=False):
+    original = PROFILES[name]
+    if not expanded:
+        return original
+    widths, shift, fields = WIDE_LABELS[name], 0, []
+    for key, offset, limit in original["fields"]:
+        enlarged = widths.get(key, limit)
+        fields.append((key, offset + shift, enlarged))
+        shift += enlarged - limit
+    return dict(original, fields=tuple(fields), stride=WIDE_STRIDES[name])
+
+
+def limits(name, expanded=False):
+    layout = profile(name, expanded)
+    return {f"{record:02d}.{key}": limit for record in range(1, layout["count"] + 1)
+            for key, _, limit in layout["fields"]}
 
 
 def layout(text, values):
@@ -115,11 +131,11 @@ def originals():
     return result
 
 
-def source_fields(data, name):
+def source_fields(data, name, expanded=False):
     text = data.decode("cp932")
     require(text.encode("cp932") == data, f"Non-roundtrippable original EXP Shift-JIS: {name}")
     values = fields(text, name)
-    maxima = limits(name)
+    maxima = limits(name, expanded)
     for field in values:
         raw = runtime_text(field.value.encode("cp932"))
         require(len(raw) <= maxima[field.key], f"Original EXP field exceeds its runtime slot: {name}:{field.key}")
@@ -187,13 +203,20 @@ def rebuild(data, name, translations, mapping=None):
     require(set(translations) <= maxima.keys(), f"Unknown EXP field translation: {name}")
     text = data.decode("cp932")
     changes = []
+    expanded = False
     for field in values:
         if field.key not in translations:
             continue
         try:
             raw, desired = encode(translations[field.key], mapping)
-            require(len(desired) <= maxima[field.key],
-                    f"EXP field exceeds runtime slot ({len(desired)} > {maxima[field.key]})")
+            limit = maxima[field.key]
+            if len(desired) > limit:
+                label = field.key.split(".")[1]
+                limit = WIDE_LABELS.get(name, {}).get(label, limit)
+                require(len(desired) <= limit,
+                        f"EXP field exceeds runtime slot ({len(desired)} > {limit})")
+                require(desired and b"\n" not in desired, "EXP expanded field labels must use one line")
+                expanded = True
         except (ValueError, UnicodeError) as error:
             raise ValueError(f"{name}:{field.key}: {error}") from error
         old = runtime_text(field.value.encode("cp932"))
@@ -205,8 +228,11 @@ def rebuild(data, name, translations, mapping=None):
     output = bytearray(data)
     for _, start, end, raw, _ in reversed(changes):
         output[start:end] = raw
-    after = {field.key: runtime_text(field.value.encode("cp932")) for field in source_fields(bytes(output), name)}
+    maxima = limits(name, expanded)
+    after = {field.key: runtime_text(field.value.encode("cp932"))
+             for field in source_fields(bytes(output), name, expanded)}
     require(all(after[key] == desired for key, _, _, _, desired in changes), "Rebuilt EXP field bytes differ")
     return bytes(output), {"file": name, "changed": [{"id": key, "runtime_bytes": len(desired), "limit": maxima[key]}
                                                    for key, _, _, _, desired in changes],
-                           "source_size": len(data), "size": len(output), "ascii_spaces": "automatic-fullwidth"}
+                           "source_size": len(data), "size": len(output), "ascii_spaces": "automatic-fullwidth",
+                           "expanded_labels": expanded}

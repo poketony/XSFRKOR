@@ -30,6 +30,9 @@ BOOT = (0xa82a90, 0xa82af8, 0xa82b48, 0xa82b90, 0xa82bd8, 0xa82c30, 0xa82c90,
         0xa83228, 0xa83278, 0xa83308, 0xa833f8, 0xa83430, 0xa83460, 0xa834a8)
 NUMBERS = {0x683000: ("COUNT", 2, b"00"), 0x696998: ("COUNT", 2, b"00"),
            0x3e6f88: ("CAMPAIGN", 18, b"01")}
+DISC_PROMPTS = (0x2B78E0, 0x2B7918, 0x2B7980)
+DISC_TARGETS = (0x2B78F0, 0x2B7918, 0x2B7980)
+MAIN_GROUPS["Disc change"] = DISC_PROMPTS
 # These complete, read-only renderer inputs have one verified base-pointer consumer each.
 DONORS = (0x682bd0, 0x687928)
 # Disjoint slots in the file-backed alignment gap between .lit4 and .sdata.
@@ -123,6 +126,19 @@ def encode(text, entry, mapping=None):
         require(number is not None and number < 0x7fff, "Keep one typed EXP numeric placeholder")
     else:
         require(number is None, "Unexpected EXP numeric placeholder")
+    if entry.address in DISC_PROMPTS:
+        # The stock disc loop walks two bytes at a time, including paired LFs.
+        require(len(raw) % 2 == 0 and all((a, b) == (10, 10) or
+                0xa1 <= a <= 0xfe and 0xa1 <= b <= 0xfe for a, b in zip(raw[::2], raw[1::2])),
+                "EXP disc prompt must keep two-byte alignment and paired line breaks")
+        digits = [i for i in range(0, len(raw), 2) if raw[i] == 0xa3 and 0xb0 <= raw[i + 1] <= 0xb9]
+        if entry.address == DISC_PROMPTS[0]:
+            require(len(digits) == 2 and digits[0] == 8 and digits[1] >= 16 and raw[8:10] == b"\xa3\xb1",
+                    "EXP disc prompt moved its directly written current-disc number")
+        else:
+            require(len(digits) == 1, "EXP disc prompt needs exactly one fullwidth target-disc number")
+        require(raw[digits[-1]:digits[-1]+2] == b"\xa3\xb2" and len(raw) < entry.span,
+                "EXP disc prompt must keep the target-digit slot inside its original buffer")
     return raw, number
 
 
@@ -264,6 +280,13 @@ def rebuild(sources, replacements, mapping=None):
     for target, capacity in count_padding.values():
         interiors.update(range(target, target + capacity))
     references = reference_candidates(sources, interiors) if interiors else set()
+    if DISC_PROMPTS[0] in prepared:
+        view = Elf(sources["EXP.ELF"])
+        for va, word in ((0x1E85A8, 0xA06278E9), (0x1E85B4, 0x248478F0),
+                         (0x1E85B8, 0x0C07A11A)):
+            require(struct.unpack_from("<I", view.data, view.offset(va))[0] == word,
+                    "EXP disc prompt writer or scan start differs")
+        references.difference_update((0x2B78E9, DISC_TARGETS[0]))
     require(not references,
             "EXP embedded string has an interior reference candidate; dedicated analysis needed: "
             + ", ".join(f"{address:08X}" for address in sorted(references)))
