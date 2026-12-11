@@ -12,6 +12,7 @@ PUNCTUATION = ("\u2018\u2019\u201c\u201d\u300c\u300d\u300e\u300f"
                "\uff01\uff1f\u3001\u3002\uff0c\uff0e\uff1a\uff1b"
                "\u30fb\u2025\u2026\u301c\uff5e\uff0d")
 ASCII = "'\".,!?():;[]-/~"
+DIALOGUE_TILDE_RAISE = 3
 
 
 @cache
@@ -99,6 +100,14 @@ def adjust(raw, *, dialogue=False):
             require(sum(shifted) == sum(pixels), "Tightening DB punctuation clipped a glyph")
             output[at:at + len(pixels) // 2] = bytes(shifted[i] | shifted[i + 1] << 4
                                                     for i in range(0, len(shifted), 2))
+    if dialogue:
+        half = font.faces[0]
+        size = half.width * half.height // 2
+        at = half.pixels_offset + ord("~") * size
+        shift = DIALOGUE_TILDE_RAISE * half.width // 2
+        glyph = output[at:at + size]
+        require(not any(glyph[:shift]), "Raising ADV ASCII tilde would clip pixels")
+        output[at:at + size] = glyph[shift:] + bytes(shift)
     for f in font.faces:
         records = [r for r in metric_records(raw, f.metrics_offset) if r[:2] not in metrics]
         records.extend(code + bytes((0, row["advance"])) for code, row in sorted(metrics.items()))
@@ -108,8 +117,9 @@ def adjust(raw, *, dialogue=False):
     rebuilt = Gothic(bytes(output))
     for face in (0, 1):
         for index, code in enumerate(font.codes(face)):
-            if code not in metrics:
+            if code not in metrics and not (dialogue and face == 0 and index == ord("~")):
                 require(rebuilt.glyph(face, index) == font.glyph(face, index), "Unrelated DB glyph changed")
     return bytes(output), {"scope": "ADV/DTB GOTHIC; Hangul/Latin glyphs and LNCH/MINI/EXP fonts unchanged",
                            "ideographic_space_px": dialogue_space_advance() if dialogue else 20,
+                           **({"ascii_tilde_raise_px": DIALOGUE_TILDE_RAISE} if dialogue else {}),
                            "advances": {code.hex().upper(): row["advance"] for code, row in metrics.items()}}

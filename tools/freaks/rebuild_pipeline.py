@@ -9,6 +9,7 @@ import sys
 from time import monotonic
 
 import adv_text_tool as adv
+import adv_resume
 import database_text as db
 import exp_batdat
 import exp_ending_subtitles
@@ -144,6 +145,8 @@ def plan_shared(adv_editors, database_editor, graphics_edits, font_path, system_
     outputs, graphics_report = graphics.plan(graphics_edits, elf_overrides=elf_overrides, progress=progress,
                                              database_measure=database_measure)
     progress("[5/9] Final system, labels and database validation")
+    adv_elf = system.COMPONENTS["ADV"]["file"]
+    outputs[adv_elf] = adv_resume.install(outputs.get(adv_elf, systems["ADV"][0]))
     for component, (source, _) in systems.items():
         final = outputs.get(system.COMPONENTS[component]["file"], source)
         component_font = dialogue_font if component == "ADV" else font_data

@@ -52,6 +52,8 @@ EXP는 저장소에 포함된 **본편 한글판 `font0.tex`·`font1.tex` 두 �
 
 ADV 대사는 **`text/SCEN00.txt`~`SCEN06.txt`**, 데이터베이스는 **`text/DATABASE.txt`**에서 번역합니다. 데이터베이스의 `[LINK:번호]…[/LINK]` 태그는 보존하면 번역 길이에 맞춰 위치가 자동 갱신됩니다. [데이터베이스 구조와 제한](codex-lab/freaks/DATABASE-STRUCTURE.md)을 참고하세요.
 
+제노코미는 메모리카드 세이브를 불러올 때 현재 SCEN의 명령 경계를 확인합니다. 예전 위치가 대사·선택지 명령 중간이면 해당 명령의 시작부터 재개하고, 범위를 벗어나거나 다른 명령 중간이면 재개를 중단합니다. 저장 형식은 그대로입니다. 예전 위치가 우연히 다른 명령의 시작과 일치하면 구별할 수 없으므로, 다른 빌드에서 저장한 위치를 정확히 복원하는 기능은 아닙니다.
+
 그래픽은 **루트 `graphics`**에 있습니다. 메뉴·강조 대사 62개, 추가 ADV·DTB 그림 24개, MINI 편집 PNG 115개, EXP 그림 60개, 공용 저장 아이콘 부제 1개로 총 262개입니다. MINI의 `159`·`160`은 `MINI_SPR_159.png` 한 장으로 합쳤습니다. 진단 화면의 이름 타일은 `MINI_SPR_129.png`~`139.png`입니다. GRP 그림은 연동 ELF, MINI는 WWROM·MINI ELF를 함께 리빌드합니다. [그래픽 사용법](graphics/README.md)을 참고하세요.
 
 저장 아이콘 부제는 **`graphics/SAVE_ICON_SUBTITLE_KOR.png`** 한 장으로 런처·ADV 두 사본에 적용합니다. MINI의 PS2 브라우저 저장 제목은 **`text/MINI_SAVE.txt`**에서 바꿉니다. 브라우저 제목은 게임 한글 폰트를 사용하지 않으므로 영문·일본어만 지원합니다. [대상·제한·사용법](codex-lab/freaks/SAVE-ASSETS.md)을 참고하세요.
