@@ -12,7 +12,7 @@ PUNCTUATION = ("\u2018\u2019\u201c\u201d\u300c\u300d\u300e\u300f"
                "\uff01\uff1f\u3001\u3002\uff0c\uff0e\uff1a\uff1b"
                "\u30fb\u2025\u2026\u301c\uff5e\uff0d")
 ASCII = "'\".,!?():;[]-/~"
-DIALOGUE_TILDE_RAISE = 3
+DIALOGUE_TILDE_RAISE = 2
 
 
 @cache
