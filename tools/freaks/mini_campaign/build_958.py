@@ -148,6 +148,26 @@ def versus_profiles(elf_data, stages, path):
     return profiles
 
 
+def howto_stage(stage, tokens, ids):
+    # HOWTO DEMO PM uses its own pad recording, not a selectable campaign route.
+    # Keep stock order and the four intentionally rejected placements in sync.
+    title = "플레이 방법"
+    letters = title.replace(" ", "")
+    stock = "과나다라학바랜종문과자자파하거너과수자버서어저처수터퍼허고노도로모보소오조초코토자호구누두루무"
+    words = "종이 방문 플랜 이학 종이학 학문 문과 과종 종자 자방 수레 수종 수종자 과자 과자방 문자 방문자".split()
+    pieces = [tuple(piece[:3]) for group in stage.board.pieces for piece in group]
+    require(stage.index == 36 and len(stage.inventory) == len(stock)
+            and pieces == [(token, x, 2) for x, token in enumerate((0, 23, 44, 5, 25))],
+            "Unexpected HOWTO starting board or stock")
+    require(set(words) <= ids.keys(), "Missing Korean HOWTO dictionary entry")
+    profile = dict(index=36, name=title, description="규칙 설명용 스테이지", hints=[title, title],
+                   preplaced=letters, inventory=stock, route=[])
+    raw = old.stage_bytes(stage, profile, dict.fromkeys(letters + stock, 0))
+    return raw, dict(stage=36, preplaced=[(x, 2, tokens[c]) for x, c in enumerate(letters)],
+                     inventory=[tokens[c] for c in stock],
+                     words=[(tuple(tokens[c] for c in w), ids[w]) for w in words])
+
+
 def plan(profile_path=None, *, base=None, word_editor=None, word_ids=None, versus_editor=None):
     pilot = profile_path is None
     profile_path = ROOT / "Stage958.toml" if pilot else Path(profile_path).resolve()
@@ -285,6 +305,9 @@ def plan(profile_path=None, *, base=None, word_editor=None, word_ids=None, versu
                          "random_letters": random_letters})
         descriptions.append({**profile, "source_board": stage.index, "word_count": len(words),
                              "tokens": {c: tokens[c] for c in sorted(used)}})
+    if profile_path == CAMPAIGN:
+        replacements[36], howto = howto_stage(stages.stages[36], tokens, ids)
+        profiles.append(howto)
     source_stages = stages
     stages = old.rebuild_stages(stages, replacements)
     replay, demos = demo_958.plan(base_elf, files["replay/replaypad.bin"], profiles, descriptions)
