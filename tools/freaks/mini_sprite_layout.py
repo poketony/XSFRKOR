@@ -31,6 +31,28 @@ def patch_feedback_button(data):
     return bytes(result)
 
 
+def turn_caption_table(sprites, edits, table):
+    if 184 not in edits:
+        return table
+    sheet = edits[184].convert("RGBA")
+    if sheet.tobytes() == sprites.image(184).tobytes():
+        return table
+    # The versus renderer gives the bubble and label the same center at every scale.
+    # Anchor each label on its visible ink rather than the padded 112x32 cell.
+    result = bytearray(table)
+    for player in range(2):
+        start = (1523 + player) * 32
+        fields = struct.unpack_from("<16H", table, start)
+        require(fields[:10] == (184, 0, 112, 32, 56, 16, 144, player * 32, 112, 32),
+                "MINI turn caption source geometry differs")
+        u, v, w, h = fields[6:10]
+        bounds = sheet.crop((u, v, u + w, v + h)).getchannel("A").getbbox()
+        require(bounds, "Missing MINI turn caption")
+        left, top, right, bottom = bounds
+        struct.pack_into("<2H", result, start + 8, (left + right) // 2, (top + bottom) // 2)
+    return bytes(result)
+
+
 def translated_rule_table(sprites, edits, table):
     if 114 not in edits or edits[114].convert("RGBA").tobytes() == sprites.image(114).tobytes():
         return table

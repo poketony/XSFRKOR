@@ -50,6 +50,20 @@ def encode(frames, lanes):
     return struct.pack("<II", len(runs) + 8, 1) + runs
 
 
+def howto_replay(elf):
+    # Stage 36 uses an embedded recording. Try 학 below 레, not below 법
+    # beside 문 (both 법학 and 문학 are valid), then move right to 학문.
+    at = Elf(elf).offset(0x1cf120) + 0xba
+    original = bytes.fromhex("0809 0008 0806 0007 0807 0009 0808 001e 100a 0030 0407 000d 0408")
+    require(elf[at:at + len(original)] == original, "Unexpected HOWTO direction recording")
+    result = bytearray(elf)
+    # Change only pad masks, preserving all run lengths and both confirm times.
+    for offset in (4, 8, 12, 20):
+        result[at + offset] = 0
+    result[at + 24] = 8
+    return bytes(result)
+
+
 def plan(elf, replay, profiles, descriptions):
     original = Elf(elf)
     actual = struct.unpack_from("<12I", elf, original.offset(TABLE))

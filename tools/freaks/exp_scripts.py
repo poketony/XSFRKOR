@@ -38,6 +38,29 @@ def editor_name(name):
     return "EXP/" + name.rsplit("/", 1)[-1].rsplit(".", 1)[0] + ".txt"
 
 
+def scale_tutorial_lists(name, replacements, mapping):
+    # These mock rows are embedded in bat.msgPut, not the real list renderer.
+    if name == "yamamoto/think/think002.sb":
+        at, height, labels = 0x6DF2, 16, ("샷 버스터", "아이스 윈드")
+    elif name == "yamamoto/think/think004.sb":
+        at, height, labels = 0xE418, 14, ("빙문검",)
+    else:
+        return
+    if at not in replacements:
+        return
+    raw = replacements[at]
+    for label in labels:
+        text = sb.encode(label, mapping)
+        padded = text + sb.encode("　　")
+        require(raw.count(padded) == 1, f"EXP tutorial list layout changed: {name}:{at:08X}")
+        # Advance at 16/14/13: Hangul 19/16/15, narrow space 10/8/8.
+        delta = sum((2 if ch == " " else 4) if height == 16 else 1 for ch in label)
+        start = f"$zoom13,{height};".encode()
+        restore = f"$zoom{height},{height};$rx{delta};".encode()
+        raw = raw.replace(padded, start + text + restore + padded[len(text):])
+    replacements[at] = raw
+
+
 def editors():
     sources, _ = sb.originals()
     return {name: sb.export_editor(data, name) for name, data in sources.items() if sb.Script(data).texts()}
@@ -136,6 +159,7 @@ def plan_rebuild(editors, font_path=None, *, txd_editors=None, field_editors=Non
         if not entries and not windows:
             continue
         replacements = {at: sb.encode(text, mapping) for at, text in entries.items()}
+        scale_tutorial_lists(name, replacements, mapping)
         output, changes = sb.rebuild(sources[name], replacements)
         if windows:
             output = apply_layout(sources[name], output, windows)

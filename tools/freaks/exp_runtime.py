@@ -15,6 +15,12 @@ QUEUE_CONTROL_FILE = 0x980
 HEAP_START = 0x9C0000
 QUEUE = 0x215450
 BATTLE_NAMES = 0xAC2908
+BATTLE_EXPLANATIONS = (0xAC2D90, 0xAC2DA0)
+BATTLE_DESCRIPTION = 0x2313E0
+BATTLE_WRAPPER = RX_BASE + 0xF00
+BATTLE_CONTROL_FILE = QUEUE_CONTROL_FILE + 36
+BATTLE_ON = b"$zoom13,16;"
+BATTLE_OFF = b"$zoom16;"
 ENEMY_BUFFER = 0xADEA18
 ENEMY_RETURN = 0xAA4D04
 ENEMY_PREFIX = b"$zoom10,10;$colc0c0c0;$bg3;"
@@ -380,12 +386,12 @@ def font_payload():
     def address(rt, value):
         return [imm(15, rt, 0, value >> 16), imm(0x0D, rt, rt, value & 0xFFFF)]
 
+    # All six OV01 lists share this descriptor, including the single-column
+    # variants. The next, separate cost/count draw expects the native zoom.
+    start = bias + BATTLE_CONTROL_FILE
+    stop = start + 9 + len(BATTLE_ON)
+    controls += controls[:8] + BATTLE_ON + b'\0' + controls[9:17] + BATTLE_OFF + b'\0'
     queue, queue_labels = assemble(scope_queue, [
-        'battle',
-        # OV01 passes the item names and counts as distinct descriptor fields.
-        imm(0x23, 2, 16, 0x14), (4, 2, 0, 'original'), 0,
-        imm(0x23, 2, 16, 0x10), *address(3, BATTLE_NAMES),
-        (5, 2, 3, 'original'), 0,
         'space',
         *address(8, literals), *address(9, literals + 9),
         ('j', 'common'), 0,
@@ -406,12 +412,38 @@ def font_payload():
         imm(0x37, 18, 29, 0x10), imm(0x37, 19, 29, 0x18),
         imm(0x37, 20, 29, 0x20), imm(0x37, 31, 29, 0x28),
         reg(8, 0, 31), imm(9, 29, 29, 0x40),
-        'original', jump(QUEUE), 0,
         # Match the live TXD entry; other confirmation bodies keep their inset.
         'confirmation', *address(2, MAINMENU_BASE), imm(0x23, 3, 2, SETTINGS_EXIT_ID * 4),
         reg(0x21, 3, 3, 2), (5, 6, 3, 'space'), 0,
         ('j', 'space'), imm(9, 4, 4, -6),
     ])
+    # Keep the native line splitter inside the scope so both lines inherit
+    # the same scale. OV01 uses a second description array for alternate ETHER.
+    battle, battle_labels = assemble(BATTLE_WRAPPER, [
+        'battle', imm(0x23, 2, 16, 0x14), (4, 2, 0, 'unscaled'), 0,
+        imm(0x23, 2, 16, 0x10), *address(3, BATTLE_NAMES), (5, 2, 3, 'unscaled'), 0,
+        *address(8, start), *address(9, stop), jump(queue_labels['common']), 0,
+        'unscaled', jump(QUEUE), 0,
+        'description', imm(0x24, 2, 17, 0x1A), imm(9, 2, 2, -8),
+        (5, 2, 0, 'plain'), imm(0x23, 2, 17, 0x10),
+        *address(3, BATTLE_EXPLANATIONS[0]), (4, 2, 3, 'split'), 0,
+        *address(3, BATTLE_EXPLANATIONS[1]),
+        (5, 2, 3, 'plain'), 0,
+        'split',
+        imm(9, 29, 29, -0x30), imm(0x3F, 31, 29, 0x20),
+        *[imm(0x3F, r, 29, (r - 4) * 8) for r in range(4, 8)],
+        reg(0x21, 4, 0), reg(0x21, 5, 0), *address(6, start),
+        0x0C085514, reg(0x21, 7, 0),
+        *[imm(0x37, r, 29, (r - 4) * 8) for r in range(4, 7)],
+        0x0C000000 | BATTLE_DESCRIPTION >> 2, imm(0x37, 7, 29, 0x18),
+        imm(0x37, 31, 29, 0x20), imm(9, 29, 29, 0x30),
+        reg(0x21, 4, 0), reg(0x21, 5, 0), *address(6, stop),
+        jump(QUEUE), reg(0x21, 7, 0),
+        'plain', jump(BATTLE_DESCRIPTION), 0,
+    ])
+    queue_labels.update(battle_labels)
+    assert ARTWORK_WRAPPER + len(ARTWORK_CALLS) * 12 <= BATTLE_WRAPPER
+    assert BATTLE_WRAPPER + len(battle) <= RX_BASE + RX_FILE + RX_BYTES
     # These callers use v0 as the advance of the label just queued.
     detail_advance, _ = assemble(DETAIL_ADVANCE, [
         imm(9, 29, 29, -0x20), imm(0x3F, 31, 29, 8),
@@ -471,6 +503,7 @@ def font_payload():
                             (MENU_PAD_HELPER, append_pad), (UMN_WIDTH, umn_width),
                             (DETAIL_ADVANCE, detail_advance), (MENU_LABEL_WIDTH, label_width), (table, glyphs),
                             (scope_callback, callback), (scope_queue, queue), (literals, controls),
+                            (BATTLE_WRAPPER, battle),
                             (title_count, title_counter), (title_separator, title_text),
                             (ENEMY_BEGIN, begin), (ENEMY_END, end),
                             (ENEMY_QUEUE, enemy_queue), (ENEMY_CONTROLS, enemy_text)):
@@ -561,10 +594,18 @@ def patch(data, battle_overlay, text_targets=None, *, umn_spacing=False):
               words(0x00021840, 0x00621821, 0x00031880, 0x00621821, 0x00031943),
               words(0x00021843, 0, 0, 0, 0))
         jump(UMN_LIST_CALL, QUEUE, queues["space"])
-    require(battle_overlay[0x18700:0x18704] == words(0x27D02908)
-            and battle_overlay[0x18748:0x18758] == words(0xAFB00000, 0xAFA30010, 0x0C08C07C, 0xAFA20008),
-            "EXP OV01 battle name/count descriptor differs")
+    for site in (0x18750, 0x189C8, 0x18C50, 0x18ED8, 0x19170, 0x193F8):
+        source = BATTLE_EXPLANATIONS[1 if site == 0x19170 else 0]
+        at = site - (0x54 if site == 0x189C8 else 0x50)
+        require(struct.unpack_from("<I", battle_overlay, at)[0] & 0xFC1FFFFF == 0x24102908,
+                "EXP OV01 battle name source differs")
+        require(battle_overlay[site - 8:site + 0x34] == words(
+            0xAFB00000, 0xAFA30010, 0x0C08C07C, 0xAFA20008, 0x3C0300AC,
+            0x24040014, 0x24630000 | (source & 0xFFFF), 0x24050118, 0xAC600004,
+            0x0060482D, 0xAC600000, 0x240601AC, 0x24070028, 0x0C08C2F2, 0x24080008),
+            f"EXP OV01 battle list/description differs at {site:X}")
     jump(0x231A00, QUEUE, queues["battle"])
+    jump(0x231804, BATTLE_DESCRIPTION, queues["description"])
     require(battle_overlay[0x3AAF8:0x3AAF8 + len(ENEMY_PREFIX) + 1] == ENEMY_PREFIX + b'\0'
             and battle_overlay[0x25CF4:0x25D04] == words(0x0200382D, 0x0260282D, 0x0C065582, 0x34C6FFFC),
             "EXP OV01 enemy-name prefix or draw call differs")

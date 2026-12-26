@@ -114,7 +114,7 @@
 [JPN]
 {0B}{0C}{01:01}セーブが終了しました。
 [KOR]
-{0B}{0C}{01:01}저장을 마쳤습니다.
+{0B}{0C}{01:01}저장을 완료했습니다.
 [END]
 
 # MESSAGE / 145 original bytes / 151 local bytes

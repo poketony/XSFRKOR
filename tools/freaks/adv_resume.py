@@ -19,6 +19,9 @@ OLD_HEAP = 0x8DB6F0
 HEAP_CALL = 0x100188
 HEAP_BREAK = 0x17BE88
 TABLE_OFFSET = 0x300
+CHOICES = 0x84A9B0  # 0x1317C8 restores count at +4, eight rows at +8 (stride 128).
+CHOICE_RADIUS = 256
+A2, A3, T8, T9 = 6, 7, 24, 25
 
 Z, V0, V1, A0, A1, T0, T1, T2, T3, T4, T5, T6, T7, S0, S1, GP = (
     0, 2, 3, 4, 5, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 28)
@@ -76,6 +79,13 @@ def payload(base):
     c.branch(4, T6, Z, "abort")
     c.address(A0, base + TABLE_OFFSET)
     c.address(A1, base + TABLE_OFFSET + len(SIZES))
+    # A suspended selection (0x12E998) must resume at opcode 10, even if the
+    # old offset now lands on an apparently valid message or control command.
+    c.emit(i(37, A2, T0, 4), i(9, A2, A2, -1))
+    c.branch(5, A2, Z, "command", i(9, A2, Z, 0))
+    c.address(A3, CHOICES)
+    c.emit(i(35, A2, A3, 4), i(9, T6, A2, -1), i(11, T6, T6, 8))
+    c.branch(4, T6, Z, "abort", i(9, A3, Z, 0))
 
     # Scan the actual loaded data, never the stale pointer or a guessed opcode.
     # T1=end, T2=saved PC, T3=command start, T4=next command, T5=opcode.
@@ -112,6 +122,7 @@ def payload(base):
     c.label("check")
     c.emit(r(0x2B, T6, T1, T4))
     c.branch(5, T6, Z, "abort")
+    c.branch(5, A2, Z, "selection")
     c.branch(4, T2, T3, "commit")
     c.emit(r(0x2B, T6, T2, T4))
     c.branch(5, T6, Z, "inside")
@@ -124,6 +135,59 @@ def payload(base):
     c.emit(j(READ_EPILOGUE), i(43, V1, S1, 0))
     c.label("abort")
     c.branch(4, Z, Z, "commit", i(43, Z, T0, 0))
+
+    # Prefer an exact boundary. Otherwise require a unique nearby selection
+    # with the saved row count. Never interpret an operand as an opcode.
+    c.label("selection")
+    c.emit(r(0x23, T6, T3, T2), i(9, T6, T6, CHOICE_RADIUS),
+           i(11, T6, T6, 2 * CHOICE_RADIUS + 1))
+    c.branch(4, T6, Z, "advance", i(9, T6, T5, -10))
+    c.branch(5, T6, Z, "advance")
+    c.emit(i(36, T6, T3, 1))
+    c.branch(5, T6, A2, "advance")
+    c.branch(4, T3, T2, "compare", r(0x21, T6, A3, Z))
+    c.branch(4, T6, Z, "advance", r(0x21, A3, T3, Z))
+    c.emit(i(9, A3, Z, -1))
+    c.label("advance")
+    c.emit(i(9, T6, T2, CHOICE_RADIUS), r(0x2B, T6, T6, T4))
+    c.branch(5, T6, Z, "found")
+    c.branch(5, T4, T1, "command", r(0x21, T3, T4, Z))
+    c.label("found")
+    c.branch(6, A3, Z, "abort")
+    c.emit(r(0x21, T3, A3, Z))
+    c.label("compare")
+    # Only compare plain choice rows. One edited label is permitted if at
+    # least two others still match. Each restored row has 128 bytes.
+    c.address(T9, CHOICES + 8)
+    c.emit(r(0x21, T8, A2, A2), r(0x21, T8, T8, T3), i(9, T8, T8, 2),
+           i(11, A1, A2, 3))
+    c.label("row")
+    c.emit(r(0x21, T7, T9, Z), i(9, A0, T9, 128))
+    c.label("byte")
+    c.branch(4, T7, A0, "abort")
+    c.emit(i(36, T5, T8, 0), i(36, T6, T7, 0), i(9, T8, T8, 1),
+           i(9, T7, T7, 1), i(9, A3, T5, -10))
+    c.branch(4, A3, Z, "delimiter")
+    c.branch(4, T5, Z, "delimiter")
+    c.branch(4, T5, T6, "byte")
+    c.label("different")
+    c.branch(5, A1, Z, "abort", i(9, A1, Z, 1))
+    c.label("skip")
+    c.branch(4, T5, Z, "next")
+    c.emit(i(9, A3, T5, -10))
+    c.branch(4, A3, Z, "next")
+    c.emit(i(36, T5, T8, 0))
+    c.branch(4, Z, Z, "skip", i(9, T8, T8, 1))
+    c.label("delimiter")
+    c.branch(5, T6, Z, "different")
+    c.label("next")
+    c.emit(i(9, A2, A2, -1))
+    c.branch(4, T5, Z, "finish")
+    c.branch(5, A2, Z, "row", i(9, T9, T9, 128))
+    c.label("finish")
+    c.branch(5, A2, Z, "abort")
+    c.branch(5, T5, Z, "abort")
+    c.branch(4, Z, Z, "commit", i(43, T3, T0, 0))
 
     dispatch = base + len(c.words) * 4
     c.emit(i(35, V0, S0, 0))
@@ -159,6 +223,9 @@ def install(data):
     require(struct.unpack_from("<I", data, elf.offset(0x12D1D8))[0] == i(9, S0, S0, STATE)
             and struct.unpack_from("<I", data, elf.offset(0x12D1D0))[0] == i(15, S0, Z, 0x85),
             "Original resume state address differs")
+    require(struct.unpack_from("<I", data, elf.offset(0x1317DC))[0] == i(9, S0, S0, CHOICES)
+            and struct.unpack_from("<I", data, elf.offset(0x12E998))[0] == i(37, V0, 20, 4),
+            "Original ADV selection restore differs")
 
     h = struct.unpack_from("<16sHHIIIIIHHHHHH", data)
     phoff, stride, count = h[5], h[9], h[10]

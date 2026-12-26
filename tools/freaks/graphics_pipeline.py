@@ -257,6 +257,27 @@ def native_group(group, elf_data, packed, layout, raw_images, refs, *, decoded_e
     return {"group": group, "file_reads": read_roots, "members": records, "native": "pass"}
 
 
+def fit_bigfont(elf, patched, index, raw):
+    # The sprite samples from (0, 0); the original rectangle can omit TM++ padding.
+    sprite = struct.unpack_from("<I", patched, elf.offset(BIGFONT_TABLE + index * 16 + 12))[0]
+    at = elf.offset(sprite)
+    count, flags, left, top, right, bottom = struct.unpack_from("<HH4h", patched, at)
+    texture = Tmpp(raw)
+    width, height = right - left, bottom - top
+    require((count, flags) == (1, 0x60) and 0 < width <= texture.width and 0 < height <= texture.height,
+            f"Unexpected BIGFONT sprite {index}")
+    ink = texture.image().getchannel("A").getbbox()
+    if not ink:
+        return
+    if ink[2] > width:
+        # Include the full canvas to retain the Korean artwork's center.
+        left -= (texture.width - width) // 2
+        struct.pack_into("<h", patched, at + 4, left)
+        struct.pack_into("<h", patched, at + 8, left + texture.width)
+    if ink[3] > height:
+        struct.pack_into("<h", patched, at + 10, top + texture.height)
+
+
 def plan(edits, *, verify_native=True, elf_overrides=None, progress=None, database_measure=fixed_width):
     sources, elfs, groups = catalogue()
     allowed = {(g, i) for g, settings in GROUPS.items() for i in settings["selected"]}
@@ -290,6 +311,8 @@ def plan(edits, *, verify_native=True, elf_overrides=None, progress=None, databa
                     stored = compress(replacement)
                     require(decompress(stored) == replacement, "PNG compression roundtrip differs")
                     raw = replacement
+                    if group == "ADV/DAT00/BIGFONT.GRP":
+                        fit_bigfont(Elf(elfs[owner]), elf_outputs[owner], index, raw)
                     changes.append({"index": index, "quality": quality, "old_size": row["stored_size"], "new_size": len(stored)})
             raw_images[index] = raw
             layout.append({"index": index, "offset": len(packed), "stored_size": len(stored)})

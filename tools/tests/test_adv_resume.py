@@ -95,6 +95,24 @@ class ResumeTests(unittest.TestCase):
         self.until(0x12DC08, 0x12DC70, 100)
         self.assertEqual(self.uc.reg_read(UC_MIPS_REG_V0), 0x12E7B8)
 
+    def test_suspended_selection_uses_saved_rows_not_the_containing_opcode(self):
+        self.put(resume.STATE + 4, 1)
+        self.put(resume.CHOICES + 4, 3)
+        for index, label in enumerate((b"First", b"Old", b"Last")):
+            self.uc.mem_write(resume.CHOICES + 8 + 128 * index, label + b"\0")
+        selection = b"\x0a\x03" + bytes(6) + b"First\nNew\nLast\0"
+        prefix = b"\x09\x00" + b"A" * 60 + b"\0\x0d\x1c\x00"
+        for shift in (-48, -11, -2, 0, 5):
+            with self.subTest(shift=shift):
+                pc = self.loaded(prefix + selection, len(prefix) + shift)
+                self.assertEqual(pc, resume.SCRIPT + len(prefix))
+                self.until(0x12DC08, 0x12DC70, 100)
+                self.assertEqual(self.uc.reg_read(UC_MIPS_REG_V0), 0x12E938)
+        self.assertEqual(self.loaded(prefix + selection * 2, 1), 0)
+        self.assertEqual(self.loaded(prefix + selection.replace(b"Last", b"Other"), 1), 0)
+        self.assertEqual(self.loaded(prefix + selection[:-1], 1), 0)
+        self.assertEqual(self.loaded(prefix + bytes([0x1a]) * 300 + selection, 1), 0)
+
     def test_resume_only_after_the_matching_read(self):
         data = b"\x09\x00A\x00\x1e"
         for kwargs in ({"mode": 0}, {"command": resume.SCEN_READ + 4}, {"ready": False}):

@@ -354,6 +354,8 @@ def plan(profile_path=None, *, base=None, word_editor=None, word_ids=None, versu
         struct.pack_into("<Q", raw, 0x30, tex0)
         font_rows.append(bytes(raw[0x28:0x38]))
     elf, rom, archive = wwrom.rebuild(base_elf, base_rom, edits)
+    if profile_path == CAMPAIGN:
+        elf = demo_958.howto_replay(elf)
     elf, patch = runtime.install(elf, alphabet, profiles, font_rows,
                                  discovery_words=len(dictionary.words))
     patch.update(demo_remaps={}, korean_demos=demos)

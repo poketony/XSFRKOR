@@ -209,6 +209,7 @@ def plan(edits):
     condition_captions = conditions.requested(sprites, raw_edits)
     raw_edits, name_table, name_tiles = diagnosis.prepare(sprites, raw_edits)
     name_table = layouts.translated_rule_table(sprites, raw_edits, name_table)
+    name_table = layouts.turn_caption_table(sprites, raw_edits, name_table)
     if choice_captions:
         name_table = choices.prepare_table(sprites, name_table)
     if diagnostic_captions:

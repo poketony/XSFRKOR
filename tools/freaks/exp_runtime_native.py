@@ -229,9 +229,14 @@ def verify_queue(machine):
         require(on[:7] == off[:7] and on[4] == flag and on[7:] == bytes((flag | 1, 0))
                 and off[7:] == bytes((flag, 0)), "EXP queue scope lost its control packet")
 
-    # The battle wrapper must leave non-inventory and count-free lists alone.
+    # Check the native two-line splitter as well as the name queue.
     descriptor, register = BUFFER + 0x100, mips.UC_MIPS_REG_S0
     saved = machine.saved[register]
+    s1 = mips.UC_MIPS_REG_S1
+    saved_s1 = machine.saved[s1]
+    start = runtime.RX_BASE + runtime.BATTLE_CONTROL_FILE
+    stop = start + 9 + len(runtime.BATTLE_ON)
+    begin, end = (0, 0, start, 0), (0, 0, stop, 0)
     calls = []
 
     def capture_battle(uc, address, size, _):
@@ -243,15 +248,37 @@ def verify_queue(machine):
         machine.saved[register] = descriptor
         for names, count, call_count in ((runtime.BATTLE_NAMES, 0xAC2B08, 3),
                                          (runtime.BATTLE_NAMES, 0, 1), (BUFFER, 0xAC2B08, 1)):
-            calls.clear()
             machine.uc.mem_write(descriptor + 0x10, struct.pack("<II", names, count))
-            machine.uc.reg_write(mips.UC_MIPS_REG_A3, 4)
-            machine.call(queues["battle"], 23, 41, BUFFER)
-            require(len(calls) == call_count and calls[call_count // 2] == (23, 41, BUFFER, 4),
-                    "EXP battle spacing affected the wrong list")
+            for flags in range(4):
+                calls.clear()
+                machine.uc.reg_write(mips.UC_MIPS_REG_A3, flags)
+                machine.call(queues["battle"], 23, 41, BUFFER)
+                label = (23, 41, BUFFER, flags)
+                require(calls == ([begin, label, end] if call_count == 3 else [label]),
+                        "EXP battle name scale changed flags or affected the wrong list")
+        machine.saved[s1] = descriptor
+        machine.uc.mem_write(BUFFER, b"A B\n\x07CD\0")
+        first, second = runtime.BATTLE_EXPLANATIONS
+        for source, title in ((first, 8), (second, 8), (first, 7), (BUFFER, 8)):
+            calls.clear()
+            machine.uc.mem_write(descriptor + 0x10, struct.pack("<I6xB", source, title))
+            machine.uc.reg_write(mips.UC_MIPS_REG_A3, 0)
+            machine.call(queues["description"], 28, 288, BUFFER)
+            lines = [(28, 288, BUFFER, 4), (28, 312, BUFFER + 4, 4)]
+            if title == 8 and source != BUFFER:
+                lines = [begin, *lines, end]
+            require(calls == lines, "EXP battle explanation scope or line position changed")
     finally:
         machine.saved[register] = saved
+        machine.saved[s1] = saved_s1
         machine.uc.hook_del(hook)
+    on = bytes(machine.uc.mem_read(start, stop - start - 1))
+    off = bytes(machine.uc.mem_read(stop, 8 + len(runtime.BATTLE_OFF)))
+    # Use the list's font modes without its GS setup, and the patched popup prefix.
+    for prefix in (b"$init;$han1;$prop0;", bytes(machine.uc.mem_read(0x684DB8, 31))):
+        glyphs = machine.render(prefix + on + b"A B\x07C" + off + b"D")
+        require([g["x"] for g in glyphs] == [0, 15, 23, 38, 53] and glyphs[-1]["next_x"] == 72,
+                "EXP battle zoom, narrow space or restoration failed")
 
 
 def verify_menu_body(machine, original, menu, tutorial):
